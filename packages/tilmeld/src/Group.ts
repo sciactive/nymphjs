@@ -405,7 +405,7 @@ export class Group extends AbleObject<GroupData> {
     return (
       'https://secure.gravatar.com/avatar/' +
       crypto
-        .createHash('sha256')
+        .createHash('SHA256')
         .update(this.email.trim().toLowerCase())
         .digest('hex')
         .toLowerCase() +

@@ -1162,7 +1162,7 @@ export class User extends AbleObject<UserData> {
     return (
       'https://secure.gravatar.com/avatar/' +
       crypto
-        .createHash('sha256')
+        .createHash('SHA256')
         .update(this.email.trim().toLowerCase())
         .digest('hex')
         .toLowerCase() +
@@ -1775,7 +1775,7 @@ export class User extends AbleObject<UserData> {
       case 'digest':
         return crypto.timingSafeEqual(
           Buffer.from(this.password ?? '', 'base64'),
-          crypto.createHash('sha256').update(password).digest(),
+          crypto.createHash('SHA256').update(password).digest(),
         );
       case 'salt':
       default:
@@ -1784,7 +1784,7 @@ export class User extends AbleObject<UserData> {
           return crypto.timingSafeEqual(
             Buffer.from(this.password ?? '', 'base64'),
             crypto
-              .createHash('sha256')
+              .createHash('SHA256')
               .update(password + this.salt)
               .digest(),
           );
@@ -1977,7 +1977,7 @@ export class User extends AbleObject<UserData> {
       case 'digest':
         delete this.salt;
         this.password = crypto
-          .createHash('sha256')
+          .createHash('SHA256')
           .update(password)
           .digest('base64');
         break;
