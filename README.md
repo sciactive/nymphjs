@@ -4,81 +4,81 @@ Application Data and Access Framework for Node.js and the browser.
 
 https://nymph.io/
 
-Nymph.js includes an object relational mapper with nested, atomic transactions, a powerful query language, a user and group manager with granular access controls, a REST server, a publish/subscribe server for real time collaboration, and a client for Node.js and the browser. It allows rapid prototyping and production ready speed and features.
+Nymph.js includes an object relational mapper (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, a REST server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser. It allows rapid prototyping and production ready speed and features.
 
-Nymph can use SQLite3, MySQL, or PostgreSQL as its database backend. You can use SQLite in development, and MySQL or Postgres in production. You can even use Nymph with SQLite in an Electron app.
+Nymph.js can use SQLite3, MySQL, or PostgreSQL as its database backend. You can use SQLite in development, and MySQL or Postgres in production. You can even use Nymph.js with SQLite in an Electron app.
 
-Nymph is the framework that powers the [Port87](https://port87.com) email service. It also powers [Nephele](https://forge.sciactive.com/sciactive/nephele)'s deduplication adapter. Nymph was started in 2009 as part of a framework called [Pines](https://sourceforge.net/projects/pines/). In 2012, it was spun off into its own project, and in 2021, it was migrated to Node.js. As part of Pines, it powered TECHsmart's entire ERP system for over a decade.
+Nymph.js is the framework that powers the [Port87](https://port87.com) email service. It also powers [Nephele](https://forge.sciactive.com/sciactive/nephele)'s deduplication adapter.
 
 # Getting Started
 
-All you need to start using Nymph is the `@nymphjs/nymph` package and one of the drivers, `@nymphjs/driver-mysql`, `@nymphjs/driver-postgresql`, or `@nymphjs/driver-sqlite3`. Check out the [readme for the Nymph package](packages/nymph/README.md).
+You can start using Nymph.js with just the `@nymphjs/nymph` package and one of the drivers, `@nymphjs/driver-mysql`, `@nymphjs/driver-postgresql`, or `@nymphjs/driver-sqlite3`. Check out the [readme for the Nymph package](packages/nymph/README.md).
 
-You can also set up a REST server to use Nymph remotely, a PubSub server to receive updates for queries, and a user and group management system to provide registration and access control.
+You can also set up a [REST Server](packages/server/README.md) to use Nymph remotely, a [PubSub Server](packages/pubsub/README.md) to receive updates for queries, and a [user and group management system](packages/tilmeld/README.md) to provide registration and access control.
 
-Check out the [user guide](https://nymph.io/user-guide/introduction) for information about how to use Nymph once you have it set up.
+Check out the [user guide](https://nymph.io/user-guide/introduction) for information about how to use Nymph.js.
 
 # Nymph.js Packages
 
-## [Nymph](packages/nymph)
+- [Nymph](packages/nymph)
 
-The Nymph core provides the base level classes and utilities to query the database, save data to it, and define different data types.
+  The Nymph ORM provides the base level classes and utilities to query the database, save data to it, and define different data types.
 
-## [MySQL Driver](packages/driver-mysql)
+  - Drivers
 
-The MySQL driver lets you configure Nymph to query and save data to a MySQL database.
+    - [MySQL Driver](packages/driver-mysql)
 
-## [PostgreSQL Driver](packages/driver-postgresql)
+      The MySQL driver lets you configure Nymph to query and save data to a MySQL database.
 
-The PostgreSQL driver lets you configure Nymph to query and save data to a Postgres database.
+    - [PostgreSQL Driver](packages/driver-postgresql)
 
-## [SQLite3 Driver](packages/driver-sqlite3)
+      The PostgreSQL driver lets you configure Nymph to query and save data to a Postgres database.
 
-The SQLite3 driver lets you configure Nymph to query and save data to a SQLite3 database. This includes an in memory SQLite3 database.
+    - [SQLite3 Driver](packages/driver-sqlite3)
 
-## [REST Server](packages/server)
+      The SQLite3 driver lets you configure Nymph to query and save data to a SQLite3 database. This includes an in memory SQLite3 database.
 
-The REST server lets you configure an endpoint for the Nymph client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
+  - Servers
 
-## [PubSub Server](packages/pubsub)
+    - [REST Server](packages/server)
 
-The PubSub server provides a WebSocket server that allows Nymph to publish changes and the Nymph Client to subscribe to those changes. You can subscribe to individual entities, entity queries, or UIDs.
+      The REST server lets you configure an endpoint for the Nymph client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
 
-## [Client](packages/client)
+    - [PubSub Server](packages/pubsub)
 
-The Nymph Client allows you to query and push data to a Nymph REST server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
+      The PubSub server provides a WebSocket server that allows Nymph to publish changes and the Nymph Client to subscribe to those changes. You can subscribe to individual entities, entity queries, or UIDs.
 
-## [Node Client](packages/client-node)
+  - [Client](packages/client)
 
-This package is no longer needed, because Node.js since version 22 provides both `fetch` and `WebSocket`. Instead, use the [regular Nymph.js client package](https://www.npmjs.com/package/@nymphjs/client).
+    The Nymph Client allows you to query and push data to a Nymph REST server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
 
-## [Tilmeld](packages/tilmeld)
+- [Tilmeld](packages/tilmeld)
 
-Tilmeld (the d is silent) is a user and group management system for Nymph. It provides strict access controls to protect entities from unauthorized access/modification. It allows for granting and revoking ad hoc abilities to users and groups, then checking for those abilities. It provides authentication services and features protection against XSRF attacks.
+  Tilmeld (the d is silent) is a user and group management system for Nymph. It provides strict access controls to protect entities from unauthorized access/modification. It allows for granting and revoking ad hoc abilities to users and groups, then checking for those abilities. It provides authentication services and features protection against XSRF attacks.
 
-## [Tilmeld Client](packages/tilmeld-client)
+  - [Tilmeld Client](packages/tilmeld-client)
 
-The Tilmeld Client lets you register, login, and perform user account related functions remotely on a Nymph server.
+    The Tilmeld Client lets you register, login, and perform user account related functions remotely on a Nymph server.
 
-## [Tilmeld Components](packages/tilmeld-components)
+  - [Tilmeld Components](packages/tilmeld-components)
 
-The Tilmeld Components are front end registration/login, account recovery, account details, and password change components build with [Svelte](https://svelte.dev/) and [SMUI](https://sveltematerialui.com/).
+    The Tilmeld Components are front end registration/login, account recovery, account details, and password change components build with [Svelte](https://svelte.dev/) and [SMUI](https://sveltematerialui.com/).
 
-## [Tilmeld Setup](packages/tilmeld-setup)
+  - [Tilmeld Setup](packages/tilmeld-setup)
 
-The Tilmeld Setup App allows administrators to create, modify, and delete users and groups and configure how Tilmeld works. It also acts as the endpoint for email address verification.
+    The Tilmeld Setup App allows administrators to create, modify, and delete users and groups and configure how Tilmeld works. It also acts as the endpoint for email address verification.
 
-## [Entity Sorter](packages/sorter)
+- [Entity Sorter](packages/sorter)
 
-The Nymph Entity Sorter lets you sort entities by their properties, including hierarchically.
+  The Nymph Entity Sorter lets you sort entities by their properties, including hierarchically.
 
-## [Query Parser](packages/query-parser)
+- [Query Parser](packages/query-parser)
 
-The Query Parser is a utility for creating complex Nymph entity queries from a simple text input. Essentially, it turns a string into a Nymph query.
+  The Query Parser is a utility for creating complex Nymph entity queries from a simple text input. Essentially, it turns a string into a Nymph query.
 
-## [GUID / Unique Code Generator](packages/guid)
+- [GUID / Unique Code Generator](packages/guid)
 
-The GUID and unique code generators are used to generate new GUIDs for Nymph objects and various random unique strings.
+  The GUID and unique code generators are used to generate new GUIDs for Nymph objects and various random unique strings.
 
 # Breaking Changes
 
