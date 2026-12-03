@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-beta.155](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-beta.154...v1.0.0-beta.155) (2026-12-03)
+
+**Note:** Version bump only for package @nymphjs/sorter
+
 # [1.0.0-beta.154](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-beta.153...v1.0.0-beta.154) (2026-12-03)
 
 **Note:** Version bump only for package @nymphjs/sorter
