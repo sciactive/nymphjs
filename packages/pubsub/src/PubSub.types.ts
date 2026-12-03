@@ -38,6 +38,7 @@ export type SubscribeMessageData =
 
 export type PublishEntityMessageData = {
   action: 'publish';
+  token?: string;
   guid: string;
   event: 'create' | 'update' | 'delete';
   etype: string;
@@ -46,6 +47,7 @@ export type PublishEntityMessageData = {
 
 export type PublishUidMessageData = {
   action: 'publish';
+  token?: string;
   event: 'newUID' | 'setUID' | 'renameUID' | 'deleteUID';
   name?: string;
   oldName?: string;

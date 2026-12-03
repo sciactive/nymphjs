@@ -13,6 +13,7 @@ import {
   entitiesToReferences,
   clearSearchRestrictedData,
 } from '@nymphjs/nymph';
+import jwt from 'jsonwebtoken';
 import { WebSocket, type WebSocketServer } from 'ws';
 import { difference } from 'lodash-es';
 
@@ -81,6 +82,10 @@ export default class PubSub {
   public static initPublisher(config: Partial<Config>, nymph: Nymph) {
     const configWithDefaults: Config = { ...defaults, ...config };
     const unsubscribers: (() => boolean)[] = [];
+
+    if (configWithDefaults.publishKey === '') {
+      throw new Error('You must provide a publish key.');
+    }
 
     unsubscribers.push(
       nymph.on('beforeSaveEntity', async (enymph, entity) => {
@@ -418,14 +423,37 @@ export default class PubSub {
       configMap.set(publish.config, arr);
     }
 
+    const tokenMap: { [k: string]: string } = {};
+
     for (let [config, payloads] of configMap.entries()) {
+      if (!(config.publishKey in tokenMap)) {
+        tokenMap[config.publishKey] = jwt.sign(
+          {
+            iss: 'nymph',
+            sub: 'publish',
+            nbf: Math.floor(Date.now() / 1000),
+            exp: Math.floor(Date.now() / 1000) + 60 * 30, // Good for 30 minutes.
+          },
+          config.publishKey,
+        );
+      }
+
       if (payloads.length === 1) {
-        this.publish(payloads[0], config);
+        this.publish(
+          JSON.stringify({
+            ...JSON.parse(payloads[0]),
+            token: tokenMap[config.publishKey],
+          }),
+          config,
+        );
       } else {
         this.publish(
           JSON.stringify({
             action: 'multiple',
-            messages: payloads.map((payload) => JSON.parse(payload)),
+            messages: payloads.map((payload) => ({
+              ...JSON.parse(payload),
+              token: tokenMap[config.publishKey],
+            })),
           }),
           config,
         );
@@ -455,6 +483,10 @@ export default class PubSub {
     this.nymph = nymph;
     this.config = { ...defaults, ...config };
     this.server = server;
+
+    if (this.config.publishKey === '') {
+      throw new Error('You must provide a publish key.');
+    }
 
     this.server.on('connection', this.handleRequest.bind(this));
   }
@@ -1099,6 +1131,54 @@ export default class PubSub {
    * Handle a publish from a client.
    */
   private async handlePublish(ws: WebSocket, data: PublishMessageData) {
+    if (!('token' in data) || data.token == null) {
+      this.config.logger(
+        'info',
+        new Date().toISOString(),
+        `Received a publish without a token, ignoring! (${this.remoteAddresses.get(ws)})`,
+      );
+      return;
+    }
+
+    const payload = jwt.verify(data.token, this.config.publishKey, {
+      issuer: 'nymph',
+      subject: 'publish',
+      clockTolerance: 60,
+    });
+
+    if (typeof payload === 'string') {
+      this.config.logger(
+        'info',
+        new Date().toISOString(),
+        `Received a publish with an invalid token, ignoring! (${payload}, ${this.remoteAddresses.get(ws)})`,
+      );
+      return;
+    }
+
+    // Double check everything.
+    const { sub, exp, nbf } = payload;
+    if (sub !== 'publish' || nbf == null || exp == null) {
+      this.config.logger(
+        'info',
+        new Date().toISOString(),
+        `Received a publish with a malformed token, ignoring! (${this.remoteAddresses.get(ws)})`,
+      );
+      return;
+    }
+    const issued = new Date(nbf * 1000);
+    const expire = new Date(exp * 1000);
+    if (
+      expire.getTime() <= Date.now() ||
+      issued.getTime() > Date.now() + 60000
+    ) {
+      this.config.logger(
+        'info',
+        new Date().toISOString(),
+        `Received a publish with an untimely token, ignoring! (${this.remoteAddresses.get(ws)})`,
+      );
+      return;
+    }
+
     if (
       'guid' in data &&
       typeof data.guid === 'string' &&

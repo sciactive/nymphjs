@@ -22,6 +22,7 @@ import { Nymph } from '@nymphjs/nymph';
 import { PubSub } from '@nymphjs/pubsub';
 
 const pubSubConfig = {
+  publishKey: 'shhhhh',
   entries: ['ws://yourpubsubserver.tld:8080/'], // This should be set to your PubSub server URL(s).
 };
 
@@ -42,6 +43,7 @@ import { Nymph } from '@nymphjs/nymph';
 import createServer, { PubSub } from '@nymphjs/pubsub';
 
 const pubSubConfig = {
+  publishKey: 'shhhhh',
   originIsAllowed: (origin) => {
     // Your logic to determine allowed origins goes here.
     return true;
@@ -71,6 +73,7 @@ import { Nymph } from '@nymphjs/nymph';
 import { PubSub } from '@nymphjs/pubsub';
 
 const pubSubConfig = {
+  publishKey: 'shhhhh',
   originIsAllowed: (origin) => {
     // Your logic to determine allowed origins goes here.
     return true;

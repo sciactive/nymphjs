@@ -3,6 +3,13 @@
  */
 export interface Config {
   /**
+   * A secret key used to verify authenticity of publish messages.
+   *
+   * It should be long, cryptographically secure, and only known to you. You
+   * should probably also rotate it often.
+   */
+  publishKey: string;
+  /**
    * Determine whether a client's origin is allowed to connect.
    */
   originIsAllowed: (origin: string | undefined) => boolean;

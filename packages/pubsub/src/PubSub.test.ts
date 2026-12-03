@@ -23,6 +23,7 @@ const sqliteConfig = {
 };
 
 const pubSubConfig = {
+  publishKey: 'shhhhhhhhhhhh',
   originIsAllowed: () => true,
   entries: ['ws://localhost:5083/'],
   logger: () => {},
