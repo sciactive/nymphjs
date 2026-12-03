@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-beta.154](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-beta.153...v1.0.0-beta.154) (2026-12-03)
+
+### Bug Fixes
+
+- use correct string for names of hashes ([b024ed0](https://forge.sciactive.com/sciactive/nymphjs/commits/b024ed026b246369259671b3d1d67f06ac426ad9))
+
 # [1.0.0-beta.153](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-beta.152...v1.0.0-beta.153) (2026-11-20)
 
 **Note:** Version bump only for package @nymphjs/tilmeld
