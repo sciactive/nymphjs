@@ -1,4 +1,4 @@
-# Nymph PubSub Server
+# PubSub Server
 
 Application Data and Access Framework for Node.js and the browser.
 
@@ -65,7 +65,7 @@ If you need to provide custom handling in your server (like TLS), you can use th
 
 ```ts
 import http from 'node:http';
-import ws from 'websocket';
+import { WebSocketServer } from 'ws';
 import SQLite3Driver from '@nymphjs/driver-sqlite3';
 import { Nymph } from '@nymphjs/nymph';
 import { PubSub } from '@nymphjs/pubsub';
@@ -100,15 +100,7 @@ const listener = server.listen(port, () => {
     `Nymph-PubSub server started listening on port ${port}.`,
   );
 });
-const wsServer = new ws.server({
-  httpServer: listener,
-  // You should not use autoAcceptConnections for production
-  // applications, as it defeats all standard cross-origin protection
-  // facilities built into the protocol and the browser.  You should
-  // *always* verify the connection's origin and decide whether or not
-  // to accept it.
-  autoAcceptConnections: false,
-});
+const wsServer = new WebSocketServer({ server: listener });
 
 const pubsub = new PubSub(pubSubConfig, nymph, wsServer);
 ```

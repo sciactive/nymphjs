@@ -54,7 +54,7 @@ Check out the [user guide](https://nymph.io/user-guide/introduction) for informa
 
 - [Tilmeld](packages/tilmeld)
 
-  Tilmeld (the d is silent) is a user and group management system for Nymph. It provides strict access controls to protect entities from unauthorized access/modification. It allows for granting and revoking ad hoc abilities to users and groups, then checking for those abilities. It provides authentication services and features protection against XSRF attacks.
+  Tilmeld (the d is silent) is a user and group management, access control, and authentication system for Nymph. It allows creation and management of users and groups, including the ability to manage multiple domains. It provides strict access controls to protect entities from unauthorized access/modification. It allows for granting and revoking ad hoc abilities to users and groups, then checking for those abilities. It provides authentication services and features protection against XSRF attacks.
 
   - [Tilmeld Client](packages/tilmeld-client)
 
@@ -62,7 +62,7 @@ Check out the [user guide](https://nymph.io/user-guide/introduction) for informa
 
   - [Tilmeld Components](packages/tilmeld-components)
 
-    The Tilmeld Components are front end registration/login, account recovery, account details, and password change components build with [Svelte](https://svelte.dev/) and [SMUI](https://sveltematerialui.com/).
+    The Tilmeld Components are front end registration/login, account recovery, account details, and password change components built with [Svelte](https://svelte.dev/) and [SMUI](https://sveltematerialui.com/).
 
   - [Tilmeld Setup](packages/tilmeld-setup)
 

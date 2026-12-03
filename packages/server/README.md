@@ -1,4 +1,4 @@
-# Nymph REST Server
+# REST Server
 
 Application Data and Access Framework for Node.js and the browser.
 

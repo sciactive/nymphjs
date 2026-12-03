@@ -1,4 +1,4 @@
-# Tilmeld Setup App - User/Group System for Nymph
+# Tilmeld Setup App
 
 Application Data and Access Framework for Node.js and the browser.
 

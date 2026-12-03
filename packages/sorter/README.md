@@ -1,4 +1,4 @@
-# Nymph Entity Sorter
+# Entity Sorter
 
 Application Data and Access Framework for Node.js and the browser.
 

@@ -1,4 +1,4 @@
-# Nymph Query Parser
+# Query Parser
 
 Application Data and Access Framework for Node.js and the browser.
 

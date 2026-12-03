@@ -1,4 +1,4 @@
-# Nymph GUID / Unique Code Generator
+# GUID / Unique Code Generator
 
 Application Data and Access Framework for Node.js and the browser.
 

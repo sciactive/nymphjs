@@ -1,4 +1,4 @@
-# Tilmeld - User/Group System for Nymph
+# Tilmeld
 
 Application Data and Access Framework for Node.js and the browser.
 
