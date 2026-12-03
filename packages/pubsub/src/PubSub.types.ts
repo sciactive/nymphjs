@@ -1,4 +1,4 @@
-import { EntityJson, Options } from '@nymphjs/nymph';
+import { EntityJson } from '@nymphjs/nymph';
 
 export type QuerySubscriptionData = {
   current: string[];

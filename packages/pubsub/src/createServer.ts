@@ -1,8 +1,8 @@
 import http from 'node:http';
 import type { Nymph } from '@nymphjs/nymph';
-import ws from 'websocket';
+import { WebSocketServer } from 'ws';
 
-import { Config, ConfigDefaults as defaults } from './conf/index.js';
+import { Config } from './conf/index.js';
 import PubSub from './PubSub.js';
 
 export default function createServer(
@@ -15,25 +15,37 @@ export default function createServer(
     response.end();
   });
 
+  const wsServer = new WebSocketServer({ noServer: true });
+
+  const pubsub = new PubSub(config, nymph, wsServer);
+
+  server.on('upgrade', async (request, socket, head) => {
+    if (!pubsub.config.originIsAllowed(request.headers.origin)) {
+      // Make sure we only accept requests from an allowed origin
+      socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+      socket.destroy();
+      pubsub.config.logger(
+        'log',
+        new Date().toISOString(),
+        'Client from origin ' +
+          request.headers.origin +
+          ' was kicked by the bouncer.',
+      );
+      return;
+    }
+
+    wsServer.handleUpgrade(request, socket, head, (ws) => {
+      wsServer.emit('connection', ws, request);
+    });
+  });
+
   const listener = server.listen(port, () => {
-    (config.logger ?? defaults.logger)(
+    pubsub.config.logger(
       'log',
       new Date().toISOString(),
       `Nymph-PubSub server started listening on port ${port}.`,
     );
   });
-
-  const wsServer = new ws.server({
-    httpServer: listener,
-    // You should not use autoAcceptConnections for production
-    // applications, as it defeats all standard cross-origin protection
-    // facilities built into the protocol and the browser.  You should
-    // *always* verify the connection's origin and decide whether or not
-    // to accept it.
-    autoAcceptConnections: false,
-  });
-
-  const pubsub = new PubSub(config, nymph, wsServer);
 
   const _close = pubsub.close;
   pubsub.close = () => {

@@ -5,7 +5,7 @@ export interface Config {
   /**
    * Determine whether a client's origin is allowed to connect.
    */
-  originIsAllowed: (origin: string) => boolean;
+  originIsAllowed: (origin: string | undefined) => boolean;
   /**
    * The URLs of the Nymph-PubSub servers to directly publish to. These servers
    * are how this host will enter the PubSub network. If you only have one

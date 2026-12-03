@@ -1,3 +1,4 @@
+import type { IncomingMessage } from 'node:http';
 import {
   Nymph,
   Entity,
@@ -12,7 +13,7 @@ import {
   entitiesToReferences,
   clearSearchRestrictedData,
 } from '@nymphjs/nymph';
-import ws from 'websocket';
+import { WebSocket, type WebSocketServer } from 'ws';
 import { difference } from 'lodash-es';
 
 import { Config, ConfigDefaults as defaults } from './conf/index.js';
@@ -51,22 +52,23 @@ export default class PubSub {
   /**
    * The WebSocket server.
    */
-  public server: ws.server;
+  public server: WebSocketServer;
 
   private sessions = new Map<
-    ws.connection,
+    WebSocket,
     { authToken: string; switchToken?: string }
   >();
+  private remoteAddresses = new Map<WebSocket, string | undefined>();
   protected querySubs: {
     [etype: string]: {
-      [query: string]: Map<ws.connection, QuerySubscriptionData>;
+      [query: string]: Map<WebSocket, QuerySubscriptionData>;
     };
   } = {};
   protected uidSubs: {
-    [uidName: string]: Map<ws.connection, { count: boolean }>;
+    [uidName: string]: Map<WebSocket, { count: boolean }>;
   } = {};
   protected outgoingClientMessages = new Map<
-    ws.connection,
+    WebSocket,
     { subscription: QuerySubscriptionData; publish: PublishEntityMessageData }[]
   >();
   protected outgoingClientMessagesTimeout: NodeJS.Immediate | null = null;
@@ -331,9 +333,11 @@ export default class PubSub {
 
   private static publish(message: string, config: Config) {
     for (let host of config.entries ?? []) {
-      const client = new ws.client();
+      const client = new WebSocket(host, {
+        protocol: 'nymph',
+      });
 
-      client.on('connectFailed', (error) => {
+      client.on('error', (error) => {
         if (config.logger) {
           config.logger(
             'error',
@@ -343,8 +347,8 @@ export default class PubSub {
         }
       });
 
-      client.on('connect', (connection) => {
-        connection.on('error', (error) => {
+      client.on('open', () => {
+        client.on('error', (error) => {
           if (config.logger) {
             config.logger(
               'error',
@@ -354,14 +358,18 @@ export default class PubSub {
           }
         });
 
-        if (connection.connected) {
-          connection.sendUTF(message);
-        }
+        client.send(message, (err) => {
+          if (err && config.logger) {
+            config.logger(
+              'error',
+              new Date().toISOString(),
+              `Publish send error. (${err.toString()}, ${host})`,
+            );
+          }
 
-        connection.close();
+          client.close();
+        });
       });
-
-      client.connect(host, 'nymph');
     }
   }
 
@@ -439,58 +447,67 @@ export default class PubSub {
    *
    * @param config The PubSub configuration.
    */
-  public constructor(config: Partial<Config>, nymph: Nymph, server: ws.server) {
+  public constructor(
+    config: Partial<Config>,
+    nymph: Nymph,
+    server: WebSocketServer,
+  ) {
     this.nymph = nymph;
     this.config = { ...defaults, ...config };
     this.server = server;
 
-    this.server.on('request', this.handleRequest.bind(this));
+    this.server.on('connection', this.handleRequest.bind(this));
   }
 
   public close() {
-    this.server.shutDown();
+    this.server.removeAllListeners();
+    this.server.close();
   }
 
-  public handleRequest(request: ws.request) {
-    if (!this.config.originIsAllowed(request.origin)) {
+  public handleRequest(ws: WebSocket, request: IncomingMessage) {
+    if (!this.config.originIsAllowed(request.headers.origin)) {
       // Make sure we only accept requests from an allowed origin
-      request.reject();
+      request.socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+      request.socket.destroy();
       this.config.logger(
         'log',
         new Date().toISOString(),
-        'Client from origin ' + request.origin + ' was kicked by the bouncer.',
+        'Client from origin ' +
+          request.headers.origin +
+          ' was kicked by the bouncer.',
       );
       return;
     }
 
-    const connection = request.accept('nymph', request.origin);
     this.config.logger(
       'log',
       new Date().toISOString(),
-      `Client joined the party! (${connection.remoteAddress}).`,
+      `Client joined the party! (${request.socket.remoteAddress}).`,
     );
 
-    connection.on('error', (err) => {
-      this.onError(connection, err);
+    this.remoteAddresses.set(ws, request.socket.remoteAddress);
+
+    ws.on('error', (err) => {
+      this.onError(ws, err);
     });
 
-    connection.on('message', (message) => {
-      this.onMessage(connection, message);
+    ws.on('message', (message, isBinary) => {
+      if (isBinary) {
+        throw new Error("This server doesn't accept binary messages.");
+      }
+      this.onMessage(ws, message.toString('utf8'));
     });
 
-    connection.on('close', (_reasonCode, description) => {
-      this.onClose(connection, description);
+    ws.on('close', (_reasonCode, description) => {
+      this.onClose(ws, description.toString('utf8'));
     });
   }
 
   /**
    * Handle a message from a client.
    */
-  public async onMessage(from: ws.connection, msg: ws.Message) {
-    if (msg.type !== 'utf8') {
-      throw new Error("This server doesn't accept binary messages.");
-    }
-    const data: MessageData = JSON.parse(msg.utf8Data);
+  public async onMessage(ws: WebSocket, msg: string) {
+    const data: MessageData = JSON.parse(msg);
     if (
       !data.action ||
       [
@@ -506,14 +523,14 @@ export default class PubSub {
     const handleMessageData = async (data: MessageData, dontRelay = false) => {
       switch (data.action) {
         case 'authenticate':
-          this.handleAuthentication(from, data);
+          this.handleAuthentication(ws, data);
           break;
         case 'subscribe':
         case 'unsubscribe':
-          await this.handleSubscription(from, data);
+          await this.handleSubscription(ws, data);
           break;
         case 'publish':
-          await this.handlePublish(from, data);
+          await this.handlePublish(ws, data);
           if (!dontRelay) {
             // Relay the publish to other servers.
             this.relay(msg);
@@ -540,11 +557,11 @@ export default class PubSub {
   /**
    * Clean up after users who leave.
    */
-  public onClose(conn: ws.connection, description: string) {
+  public onClose(ws: WebSocket, description: string) {
     this.config.logger(
       'log',
       new Date().toISOString(),
-      `Client skedaddled. (${description}, ${conn.remoteAddress})`,
+      `Client skedaddled. (${description}, ${this.remoteAddresses.get(ws)})`,
     );
 
     let mess = 0;
@@ -552,8 +569,8 @@ export default class PubSub {
       const curSubscriptions = this.querySubs[curEtype];
       for (let curQuery in curSubscriptions) {
         const curClients = curSubscriptions[curQuery];
-        if (curClients.has(conn)) {
-          curClients.delete(conn);
+        if (curClients.has(ws)) {
+          curClients.delete(ws);
 
           const count = curClients.size;
 
@@ -568,7 +585,7 @@ export default class PubSub {
               for (let key of curClients.keys()) {
                 const curData = curClients.get(key);
                 if (curData && curData.count) {
-                  key.sendUTF(
+                  key.send(
                     JSON.stringify({
                       query: curData.query,
                       count,
@@ -585,8 +602,8 @@ export default class PubSub {
 
     for (let curUID in this.uidSubs) {
       const curClients = this.uidSubs[curUID];
-      if (curClients.has(conn)) {
-        curClients.delete(conn);
+      if (curClients.has(ws)) {
+        curClients.delete(ws);
 
         const count = curClients.size;
 
@@ -598,7 +615,7 @@ export default class PubSub {
             for (const key of curClients.keys()) {
               const curData = curClients.get(key);
               if (curData && curData.count) {
-                key.sendUTF(
+                key.send(
                   JSON.stringify({
                     uid: curUID,
                     count,
@@ -612,8 +629,8 @@ export default class PubSub {
       }
     }
 
-    if (this.sessions.has(conn)) {
-      this.sessions.delete(conn);
+    if (this.sessions.has(ws)) {
+      this.sessions.delete(ws);
       mess++;
     }
 
@@ -621,48 +638,42 @@ export default class PubSub {
       this.config.logger(
         'log',
         new Date().toISOString(),
-        `Cleaned up client's mess. (${mess}, ${conn.remoteAddress})`,
+        `Cleaned up client's mess. (${mess}, ${this.remoteAddresses.get(ws)})`,
       );
     }
   }
 
-  public onError(conn: ws.connection, e: Error) {
+  public onError(ws: WebSocket, e: Error) {
     this.config.logger(
       'error',
       new Date().toISOString(),
-      `An error occured. (${e.message}, ${conn.remoteAddress})`,
+      `An error occured. (${e.message}, ${this.remoteAddresses.get(ws)})`,
     );
   }
 
   /**
    * Handle an authentication from a client.
    */
-  private handleAuthentication(
-    from: ws.connection,
-    data: AuthenticateMessageData,
-  ) {
+  private handleAuthentication(ws: WebSocket, data: AuthenticateMessageData) {
     // Save the user's auth token in session storage.
     const authToken = data.authToken || undefined;
     const switchToken = data.switchToken || undefined;
     if (authToken != null) {
-      this.sessions.set(from, { authToken, switchToken });
-    } else if (this.sessions.has(from)) {
-      this.sessions.delete(from);
+      this.sessions.set(ws, { authToken, switchToken });
+    } else if (this.sessions.has(ws)) {
+      this.sessions.delete(ws);
     }
   }
 
   /**
    * Handle a subscribe or unsubscribe from a client.
    */
-  private async handleSubscription(
-    from: ws.connection,
-    data: SubscribeMessageData,
-  ) {
+  private async handleSubscription(ws: WebSocket, data: SubscribeMessageData) {
     try {
       if ('query' in data && data.query != null) {
         // Request is for a query.
 
-        await this.handleSubscriptionQuery(from, data);
+        await this.handleSubscriptionQuery(ws, data);
       } else if (
         'uid' in data &&
         data.uid != null &&
@@ -670,15 +681,15 @@ export default class PubSub {
       ) {
         // Request is for a UID.
 
-        await this.handleSubscriptionUid(from, data);
+        await this.handleSubscriptionUid(ws, data);
       }
     } catch (e: any) {
       if ('query' in data && data.query != null) {
-        from.sendUTF(JSON.stringify({ query: data.query, error: e.message }));
+        ws.send(JSON.stringify({ query: data.query, error: e.message }));
       } else if ('uid' in data && data.uid != null) {
-        from.sendUTF(JSON.stringify({ uid: data.uid, error: e.message }));
+        ws.send(JSON.stringify({ uid: data.uid, error: e.message }));
       } else {
-        from.sendUTF(JSON.stringify({ error: e.message }));
+        ws.send(JSON.stringify({ error: e.message }));
       }
     }
   }
@@ -687,7 +698,7 @@ export default class PubSub {
    * Handle a subscribe or unsubscribe for a query from a client.
    */
   private async handleSubscriptionQuery(
-    from: ws.connection,
+    ws: WebSocket,
     data: QuerySubscribeMessageData,
     qrefParent?: {
       etype: string;
@@ -748,7 +759,7 @@ export default class PubSub {
           entitiesToReferences(selectors),
         );
         await this.handleSubscriptionQuery(
-          from,
+          ws,
           {
             action: 'subscribe',
             query: JSON.stringify([options, ...selectors]),
@@ -770,8 +781,8 @@ export default class PubSub {
 
       let authToken = null;
       let switchToken = null;
-      if (this.sessions.has(from)) {
-        const session = this.sessions.get(from);
+      if (this.sessions.has(ws)) {
+        const session = this.sessions.get(ws);
         authToken = session?.authToken;
         switchToken = session?.switchToken;
       }
@@ -803,7 +814,7 @@ export default class PubSub {
 
       let entities: EntityInterface[] = [];
       let sendEntities = false;
-      const existingSub = this.querySubs[etype][serialArgs].get(from);
+      const existingSub = this.querySubs[etype][serialArgs].get(ws);
       if (existingSub) {
         if (qrefParent) {
           existingSub.qrefParents.push(qrefParent);
@@ -825,7 +836,7 @@ export default class PubSub {
         }
       } else {
         entities = await nymph.getEntities(options, ...selectors);
-        this.querySubs[etype][serialArgs].set(from, {
+        this.querySubs[etype][serialArgs].set(ws, {
           current: entities.map((e) => e.guid as string),
           query: data.query,
           qrefParents: qrefParent ? [qrefParent] : [],
@@ -837,7 +848,7 @@ export default class PubSub {
 
       if (sendEntities) {
         // Notify the client of the current value.
-        from.sendUTF(
+        ws.send(
           JSON.stringify({
             query: data.query,
             set: true,
@@ -853,7 +864,7 @@ export default class PubSub {
       this.config.logger(
         'log',
         new Date().toISOString(),
-        `Client subscribed to a query! (${serialArgs}, ${from.remoteAddress})`,
+        `Client subscribed to a query! (${serialArgs}, ${this.remoteAddresses.get(ws)})`,
       );
 
       if (this.config.broadcastCounts) {
@@ -862,7 +873,7 @@ export default class PubSub {
         for (let key of this.querySubs[etype][serialArgs].keys()) {
           const curData = this.querySubs[etype][serialArgs].get(key);
           if (curData && curData.count) {
-            key.sendUTF(
+            key.send(
               JSON.stringify({
                 query: curData.query,
                 count,
@@ -884,7 +895,7 @@ export default class PubSub {
           entitiesToReferences(selectors),
         );
         await this.handleSubscriptionQuery(
-          from,
+          ws,
           {
             action: 'unsubscribe',
             query: JSON.stringify([options, ...selectors]),
@@ -903,10 +914,10 @@ export default class PubSub {
       if (!(serialArgs in this.querySubs[etype])) {
         return;
       }
-      if (!this.querySubs[etype][serialArgs].has(from)) {
+      if (!this.querySubs[etype][serialArgs].has(ws)) {
         return;
       }
-      const existingSub = this.querySubs[etype][serialArgs].get(from);
+      const existingSub = this.querySubs[etype][serialArgs].get(ws);
       if (existingSub) {
         if (qrefParent) {
           existingSub.qrefParents = existingSub.qrefParents.filter(
@@ -921,13 +932,13 @@ export default class PubSub {
           existingSub.direct = false;
         }
         if (!existingSub.direct && !existingSub.qrefParents.length) {
-          this.querySubs[etype][serialArgs].delete(from);
+          this.querySubs[etype][serialArgs].delete(ws);
         }
       }
       this.config.logger(
         'log',
         new Date().toISOString(),
-        `Client unsubscribed from a query! (${serialArgs}, ${from.remoteAddress})`,
+        `Client unsubscribed from a query! (${serialArgs}, ${this.remoteAddresses.get(ws)})`,
       );
 
       const count = this.querySubs[etype][serialArgs].size;
@@ -946,7 +957,7 @@ export default class PubSub {
         for (let key of this.querySubs[etype][serialArgs].keys()) {
           const curData = this.querySubs[etype][serialArgs].get(key);
           if (curData && curData.count) {
-            key.sendUTF(
+            key.send(
               JSON.stringify({
                 query: curData.query,
                 count,
@@ -962,7 +973,7 @@ export default class PubSub {
    * Handle a subscribe or unsubscribe for a UID from a client.
    */
   private async handleSubscriptionUid(
-    from: ws.connection,
+    ws: WebSocket,
     data: UidSubscribeMessageData,
   ) {
     if (data.action === 'subscribe') {
@@ -970,14 +981,14 @@ export default class PubSub {
       if (!(data.uid in this.uidSubs)) {
         this.uidSubs[data.uid] = new Map();
       }
-      this.uidSubs[data['uid']].set(from, {
+      this.uidSubs[data['uid']].set(ws, {
         count: !!data.count,
       });
 
       let authToken = null;
       let switchToken = null;
-      if (this.sessions.has(from)) {
-        const session = this.sessions.get(from);
+      if (this.sessions.has(ws)) {
+        const session = this.sessions.get(ws);
         authToken = session?.authToken;
         switchToken = session?.switchToken;
       }
@@ -1008,7 +1019,7 @@ export default class PubSub {
       }
 
       // Notify the client of the current value.
-      from.sendUTF(
+      ws.send(
         JSON.stringify({
           uid: data.uid,
           set: true,
@@ -1024,7 +1035,7 @@ export default class PubSub {
       this.config.logger(
         'log',
         new Date().toISOString(),
-        `Client subscribed to a UID! (${data.uid}, ${from.remoteAddress})`,
+        `Client subscribed to a UID! (${data.uid}, ${this.remoteAddresses.get(ws)})`,
       );
 
       if (this.config.broadcastCounts) {
@@ -1033,7 +1044,7 @@ export default class PubSub {
         for (let key of this.uidSubs[data.uid].keys()) {
           const curData = this.uidSubs[data.uid].get(key);
           if (curData && curData.count) {
-            key.sendUTF(
+            key.send(
               JSON.stringify({
                 uid: data.uid,
                 count,
@@ -1049,14 +1060,14 @@ export default class PubSub {
       if (!(data.uid in this.uidSubs)) {
         return;
       }
-      if (!this.uidSubs[data.uid].has(from)) {
+      if (!this.uidSubs[data.uid].has(ws)) {
         return;
       }
-      this.uidSubs[data.uid].delete(from);
+      this.uidSubs[data.uid].delete(ws);
       this.config.logger(
         'log',
         new Date().toISOString(),
-        `Client unsubscribed from a UID! (${data.uid}, ${from.remoteAddress})`,
+        `Client unsubscribed from a UID! (${data.uid}, ${this.remoteAddresses.get(ws)})`,
       );
 
       const count = this.uidSubs[data.uid].size;
@@ -1072,7 +1083,7 @@ export default class PubSub {
         for (let key of this.uidSubs[data.uid].keys()) {
           const curData = this.uidSubs[data.uid].get(key);
           if (curData && curData.count) {
-            key.sendUTF(
+            key.send(
               JSON.stringify({
                 uid: data.uid,
                 count,
@@ -1087,7 +1098,7 @@ export default class PubSub {
   /**
    * Handle a publish from a client.
    */
-  private async handlePublish(from: ws.connection, data: PublishMessageData) {
+  private async handlePublish(ws: WebSocket, data: PublishMessageData) {
     if (
       'guid' in data &&
       typeof data.guid === 'string' &&
@@ -1099,7 +1110,7 @@ export default class PubSub {
     ) {
       // Publish is an entity.
 
-      await this.handlePublishEntity(from, data);
+      await this.handlePublishEntity(ws, data);
     }
 
     if (
@@ -1112,7 +1123,7 @@ export default class PubSub {
     ) {
       // Publish is a UID.
 
-      await this.handlePublishUid(from, data);
+      await this.handlePublishUid(ws, data);
     }
   }
 
@@ -1120,13 +1131,13 @@ export default class PubSub {
    * Handle an entity publish from a client.
    */
   private async handlePublishEntity(
-    from: ws.connection,
+    ws: WebSocket,
     data: PublishEntityMessageData,
   ) {
     this.config.logger(
       'log',
       new Date().toISOString(),
-      `Received an entity publish! (${data.guid}, ${data.event}, ${from.remoteAddress})`,
+      `Received an entity publish! (${data.guid}, ${data.event}, ${this.remoteAddresses.get(ws)})`,
     );
 
     const etype = data.etype;
@@ -1137,7 +1148,7 @@ export default class PubSub {
 
     for (let curQuery in this.querySubs[etype]) {
       const curClients = this.querySubs[etype][curQuery];
-      const updatedClients = new Set<ws.connection>();
+      const updatedClients = new Set<WebSocket>();
 
       if (data.event === 'delete' || data.event === 'update') {
         // Check if it is in any client's currents.
@@ -1277,7 +1288,7 @@ export default class PubSub {
   }
 
   private addOutgoingClientMessage(
-    curClient: ws.connection,
+    curClient: WebSocket,
     curData: QuerySubscriptionData,
     data: PublishEntityMessageData,
   ) {
@@ -1375,7 +1386,7 @@ export default class PubSub {
           this.config.logger(
             'error',
             new Date().toISOString(),
-            `Error updating client! (${e?.message}, ${curClient.remoteAddress})`,
+            `Error updating client! (${e?.message}, ${this.remoteAddresses.get(curClient)})`,
           );
           return;
         }
@@ -1404,7 +1415,7 @@ export default class PubSub {
               this.config.logger(
                 'log',
                 new Date().toISOString(),
-                `Notifying client of removal! (${curClient.remoteAddress})`,
+                `Notifying client of removal! (${this.remoteAddresses.get(curClient)})`,
               );
               clientUpdates.push({
                 query: subscription.query,
@@ -1418,7 +1429,7 @@ export default class PubSub {
               this.config.logger(
                 'log',
                 new Date().toISOString(),
-                `Notifying client of new match! (${curClient.remoteAddress})`,
+                `Notifying client of new match! (${this.remoteAddresses.get(curClient)})`,
               );
               if (typeof entity.updateDataProtection === 'function') {
                 entity.updateDataProtection();
@@ -1436,7 +1447,7 @@ export default class PubSub {
               this.config.logger(
                 'log',
                 new Date().toISOString(),
-                `Notifying client of update! (${curClient.remoteAddress})`,
+                `Notifying client of update! (${this.remoteAddresses.get(curClient)})`,
               );
               if (typeof entity.updateDataProtection === 'function') {
                 entity.updateDataProtection();
@@ -1475,9 +1486,9 @@ export default class PubSub {
         }
 
         if (clientUpdates.length === 1) {
-          curClient.sendUTF(JSON.stringify(clientUpdates[0]));
+          curClient.send(JSON.stringify(clientUpdates[0]));
         } else if (clientUpdates.length > 1) {
-          curClient.sendUTF(
+          curClient.send(
             JSON.stringify({ query, multiple: true, messages: clientUpdates }),
           );
         }
@@ -1488,16 +1499,13 @@ export default class PubSub {
   /**
    * Handle a UID publish from a client.
    */
-  private async handlePublishUid(
-    from: ws.connection,
-    data: PublishUidMessageData,
-  ) {
+  private async handlePublishUid(ws: WebSocket, data: PublishUidMessageData) {
     this.config.logger(
       'log',
       new Date().toISOString(),
       `Received a UID publish! (${
         'name' in data ? data.name : `${data.oldName} => ${data.newName}`
-      }, ${data.event}, ${from.remoteAddress})`,
+      }, ${data.event}, ${this.remoteAddresses.get(ws)})`,
     );
 
     const names = [data.name, data.oldName].filter(
@@ -1516,7 +1524,7 @@ export default class PubSub {
         this.config.logger(
           'log',
           new Date().toISOString(),
-          `Notifying client of ${data.event}! (${name}, ${curClient.remoteAddress})`,
+          `Notifying client of ${data.event}! (${name}, ${this.remoteAddresses.get(curClient)})`,
         );
         const payload: {
           uid: string;
@@ -1529,7 +1537,7 @@ export default class PubSub {
         if (data.value != null) {
           payload.value = data.value;
         }
-        curClient.sendUTF(JSON.stringify(payload));
+        curClient.send(JSON.stringify(payload));
       }
     }
 
@@ -1542,9 +1550,9 @@ export default class PubSub {
         this.config.logger(
           'log',
           new Date().toISOString(),
-          `Notifying client of new value after rename! (${data.newName}, ${curClient.remoteAddress})`,
+          `Notifying client of new value after rename! (${data.newName}, ${this.remoteAddresses.get(curClient)})`,
         );
-        curClient.sendUTF(
+        curClient.send(
           JSON.stringify({
             uid: data.newName,
             event: 'setUID',
@@ -1558,20 +1566,13 @@ export default class PubSub {
   /**
    * Relay publish data to other servers.
    */
-  private relay(message: ws.Message) {
-    if (message.type !== 'utf8') {
-      this.config.logger(
-        'error',
-        new Date().toISOString(),
-        `Can't relay non UTF8 message.`,
-      );
-      return;
-    }
-
+  private relay(message: string) {
     for (let host of this.config.relays) {
-      const client = new ws.client();
+      const client = new WebSocket(host, {
+        protocol: 'nymph',
+      });
 
-      client.on('connectFailed', (error) => {
+      client.on('error', (error) => {
         this.config.logger(
           'error',
           new Date().toISOString(),
@@ -1579,8 +1580,8 @@ export default class PubSub {
         );
       });
 
-      client.on('connect', (connection) => {
-        connection.on('error', (error) => {
+      client.on('open', () => {
+        client.on('error', (error) => {
           this.config.logger(
             'error',
             new Date().toISOString(),
@@ -1588,14 +1589,18 @@ export default class PubSub {
           );
         });
 
-        if (connection.connected) {
-          connection.sendUTF(message.utf8Data);
-        }
+        client.send(message, (err) => {
+          if (err) {
+            this.config.logger(
+              'error',
+              new Date().toISOString(),
+              `Relay send error. (${err.toString()}, ${host})`,
+            );
+          }
 
-        connection.close();
+          client.close();
+        });
       });
-
-      client.connect(host, 'nymph');
     }
   }
 
@@ -1638,7 +1643,7 @@ export default class PubSub {
    * This translates qref selectors into ref selectors using the "current" GUID
    * list in the existing subscriptions.
    */
-  private translateQRefSelectors(client: ws.connection, selectors: Selector[]) {
+  private translateQRefSelectors(ws: WebSocket, selectors: Selector[]) {
     const newSelectors: Selector[] = [];
 
     for (const curSelector of selectors) {
@@ -1673,8 +1678,7 @@ export default class PubSub {
               ),
             ]);
             const QrefEntityClass = qrefOptions.class ?? Entity;
-            const data =
-              this.querySubs[QrefEntityClass.ETYPE][query].get(client);
+            const data = this.querySubs[QrefEntityClass.ETYPE][query].get(ws);
             if (data) {
               const guids = data.current;
               if (newKey === '!ref') {
@@ -1742,7 +1746,7 @@ export default class PubSub {
           }
           // It also needs to be translated.
           (newSelector[key] as Selector[]).push(
-            ...this.translateQRefSelectors(client, tmpArr),
+            ...this.translateQRefSelectors(ws, tmpArr),
           );
         } else if (key === '!ref') {
           // This one gets inserted for !qref queries, so it might be in there
