@@ -1,3 +1,5 @@
+<div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
+
 # REST Server
 
 Application Data and Access Framework for Node.js and the browser.
