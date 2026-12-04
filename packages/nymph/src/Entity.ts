@@ -947,12 +947,14 @@ export default class Entity<T extends {} = {}> implements EntityInterface {
     const protectedTags = intersection(this.$protectedTags, currentTags);
     let tags = difference(input.tags, this.$protectedTags);
 
+    let nonAllowlistTags: string[] = [];
     if (this.$allowlistTags != null) {
+      nonAllowlistTags = difference(currentTags, this.$allowlistTags);
       tags = intersection(tags, this.$allowlistTags);
     }
 
     this.$removeTag(...currentTags);
-    this.$addTag(...protectedTags, ...tags);
+    this.$addTag(...nonAllowlistTags, ...protectedTags, ...tags);
 
     // Accept the data.
     const data = { ...input.data };
