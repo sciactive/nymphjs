@@ -1,16 +1,16 @@
-# Nymph ORM
+# Nymph Object Graph Persistence Layer
 
 Application Data and Access Framework for Node.js and the browser.
 
 https://nymph.io/
 
-Nymph.js includes an object relational mapper (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, a REST server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser. It allows rapid prototyping and production ready speed and features.
+Nymph.js includes a relational Object Graph Persistence Layer (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, a REST server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser. It allows rapid prototyping and production ready speed and features.
 
-Nymph.js can use SQLite3, MySQL, or PostgreSQL as its database backend. You can use SQLite in development, and MySQL or Postgres in production. You can even use Nymph.js with SQLite in an Electron app.
+Nymph uses the entity–attribute–value model and can use SQLite3, MySQL, or PostgreSQL as its database backend. You can use SQLite in development, and MySQL or Postgres in production. You can even use Nymph.js with SQLite in an Electron app.
 
 Nymph.js is the framework that powers the [Port87](https://port87.com) email service. It also powers [Nephele](https://forge.sciactive.com/sciactive/nephele)'s deduplication adapter.
 
-The Nymph ORM package provides the base level classes and utilities to query the database, save data to it, and define different data types.
+The Nymph package provides the base level classes and utilities to query the database, save data to it, and define different data types.
 
 ## Installation
 

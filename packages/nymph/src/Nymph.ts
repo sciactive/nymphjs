@@ -58,7 +58,7 @@ import {
 } from './Nymph.types.js';
 
 /**
- * An object relational mapper for Node.js.
+ * An Object Graph Persistence Layer for Node.js.
  *
  * Written by Hunter Perrin for SciActive.
  *
