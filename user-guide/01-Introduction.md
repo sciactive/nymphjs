@@ -1,6 +1,6 @@
 # Introduction
 
-Nymph.js is an application data framework for Node.js and the browser, written in TypeScript. Nymph data objects, called entities, are accessed just like plain objects. Nymph.js includes an Object Graph Persistence Layer, a REST server, a Publish/Subscribe server, and a user/group manager with authentication and access control.
+Nymph.js is an application data framework for Node.js and the browser, written in TypeScript. Nymph data objects, called entities, are accessed just like plain objects. Nymph.js includes an Object Graph Persistence Layer, an HTTP API server, a Publish/Subscribe server, and a user/group manager with authentication and access control.
 
 ## Nymph
 

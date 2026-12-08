@@ -255,7 +255,7 @@ export class RestrictedModel extends EntityServer<RestrictedModelData> {
   static ETYPE = 'restricted';
   static class = 'Restricted';
 
-  public static restEnabled = false;
+  public static clientEnabled = false;
 
   constructor() {
     super();

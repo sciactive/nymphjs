@@ -1,12 +1,12 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# REST Server
+# Nymph.js - HTTP API Server
 
 Application Data and Access Framework for Node.js and the browser.
 
 https://nymph.io/
 
-The REST server lets you configure an endpoint for the Nymph client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
+The API server lets you configure an endpoint for the Nymph client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
 
 ## Installation
 
@@ -16,7 +16,7 @@ npm install --save @nymphjs/server
 
 ## Usage
 
-You need to install Express, Nymph, and a Nymph driver, then you can use the REST server with an optional path. For this example, I'll use the SQLite3 driver with an in-memory database.
+You need to install Express, Nymph, and a Nymph driver, then you can use the API server with an optional path. For this example, I'll use the SQLite3 driver with an in-memory database.
 
 ```ts
 import express from 'express';
@@ -39,8 +39,8 @@ const MyEntity = nymph.addEntityClass(MyEntityClass);
 // Create your Express app.
 const app = express();
 
-// Create and use the REST server (with an optional path).
-app.use('/rest', createServer(nymph));
+// Create and use the API server (with an optional path).
+app.use('/nymph', createServer(nymph));
 
 // Do anything else you need to do...
 
@@ -60,12 +60,12 @@ import MyEntityClass from './entities/MyEntityClient';
 const nymph = new Nymph({
   // You should configure your Express server to
   // use HTTPS, but you don't have to.
-  restUrl: 'https://mydomain.tld/rest',
+  apiUrl: 'https://mydomain.tld/nymph',
 });
 const MyEntity = nymph.addEntityClass(MyEntityClass);
 ```
 
-The REST server will authenticate for you using the Tilmeld auth cookie and XSRF token, but if you need to, you can authenticate in some other way (like OAuth2), and place the user in `response.locals.user`.
+The API server will authenticate for you using the Tilmeld auth cookie and XSRF token, but if you need to, you can authenticate in some other way (like OAuth2), and place the user in `response.locals.user`.
 
 ```ts
 import express from 'express';
@@ -99,7 +99,7 @@ const MyEntity = nymph.addEntityClass(MyEntityClass);
 const app = express();
 
 // Authenticate the user manually.
-app.use('/rest', async (request, response, next) => {
+app.use('/nymph', async (request, response, next) => {
   const { User } = tilmeld;
 
   try {
@@ -117,15 +117,15 @@ app.use('/rest', async (request, response, next) => {
   }
 });
 
-// Create and use the REST server (with an optional path).
-app.use('/rest', createServer(nymph));
+// Create and use the API server (with an optional path).
+app.use('/nymph', createServer(nymph));
 
 // Create Tilmeld setup app.
 app.user(
   '/user',
   setup(
     {
-      restUrl: 'https://mydomain.tld/rest',
+      apiUrl: 'https://mydomain.tld/nymph',
     },
     nymph,
   ),

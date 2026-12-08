@@ -44,7 +44,7 @@ export function entityConstructorsToClassNames(item: any): any {
 export function classNamesToEntityConstructors<T extends any>(
   nymph: Nymph,
   item: T,
-  enforceRestEnabledFlag = false,
+  enforceClientEnabledFlag = false,
 ): T {
   if (item == null || Buffer.isBuffer(item) || ArrayBuffer.isView(item)) {
     return item;
@@ -56,7 +56,7 @@ export function classNamesToEntityConstructors<T extends any>(
   ) {
     // Convert class references to entity classes.
     const EntityClass = nymph.getEntityClass(item[1]);
-    if (enforceRestEnabledFlag && !EntityClass.restEnabled) {
+    if (enforceClientEnabledFlag && !EntityClass.clientEnabled) {
       throw new Error('Not accessible.');
     }
     return EntityClass as T;
@@ -72,7 +72,7 @@ export function classNamesToEntityConstructors<T extends any>(
   } else if (Array.isArray(item)) {
     // Recurse into lower arrays.
     return item.map((entry) =>
-      classNamesToEntityConstructors(nymph, entry, enforceRestEnabledFlag),
+      classNamesToEntityConstructors(nymph, entry, enforceClientEnabledFlag),
     ) as T;
   } else if (item instanceof Object) {
     let newObj = Object.create(Object.getPrototypeOf(item));
@@ -80,7 +80,7 @@ export function classNamesToEntityConstructors<T extends any>(
       newObj[key] = classNamesToEntityConstructors(
         nymph,
         value,
-        enforceRestEnabledFlag,
+        enforceClientEnabledFlag,
       );
     }
     return newObj;
@@ -119,7 +119,7 @@ export function referencesToEntities(
   item: any,
   nymph: Nymph,
   useSkipAc = false,
-  enforceRestEnabledFlag = false,
+  enforceClientEnabledFlag = false,
 ): any {
   if (item == null || Buffer.isBuffer(item) || ArrayBuffer.isView(item)) {
     return item;
@@ -128,7 +128,7 @@ export function referencesToEntities(
     if (item[0] === 'nymph_entity_reference') {
       try {
         const EntityClass = nymph.getEntityClass(item[2]);
-        if (enforceRestEnabledFlag && !EntityClass.restEnabled) {
+        if (enforceClientEnabledFlag && !EntityClass.clientEnabled) {
           throw new Error('Not accessible.');
         }
         const entity = EntityClass.factoryReference(item as EntityReference);
@@ -141,7 +141,7 @@ export function referencesToEntities(
     } else {
       // Recurse into lower arrays.
       return item.map((entry) =>
-        referencesToEntities(entry, nymph, useSkipAc, enforceRestEnabledFlag),
+        referencesToEntities(entry, nymph, useSkipAc, enforceClientEnabledFlag),
       );
     }
   } else if (item instanceof Entity) {
@@ -160,7 +160,7 @@ export function referencesToEntities(
         value,
         nymph,
         useSkipAc,
-        enforceRestEnabledFlag,
+        enforceClientEnabledFlag,
       );
     }
     return newObj;
@@ -188,7 +188,7 @@ export function clearSearchRestrictedData<
 >({ options, selectors }: { options: Options<T>; selectors: Selector[] }) {
   const EntityClass = options.class;
 
-  if (EntityClass == null || !EntityClass.restEnabled) {
+  if (EntityClass == null || !EntityClass.clientEnabled) {
     throw new Error('Invalid class provided.');
   }
 

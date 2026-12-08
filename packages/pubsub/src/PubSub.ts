@@ -1296,7 +1296,7 @@ export default class PubSub {
           const entitySData: SerializedEntityData = {};
           if (
             !(entityJson.class.prototype instanceof Entity) ||
-            !entityJson.class.restEnabled
+            !entityJson.class.clientEnabled
           ) {
             this.config.logger(
               'error',

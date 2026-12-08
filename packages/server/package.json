@@ -1,7 +1,7 @@
 {
   "name": "@nymphjs/server",
   "version": "1.0.0-beta.156",
-  "description": "Nymph.js - REST Server",
+  "description": "Nymph.js - HTTP API Server",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -10,8 +10,8 @@
     "nymph.js",
     "application data framework",
     "application data and access framework",
-    "REST",
-    "REST server",
+    "nymph API",
+    "nymph API server",
     "nymph server"
   ],
   "scripts": {

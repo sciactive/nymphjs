@@ -55,7 +55,7 @@ export class InvalidRequestError extends Error {
 }
 
 /**
- * A REST server middleware creator for Nymph.
+ * An API server middleware creator for Nymph.
  *
  * Written by Hunter Perrin for SciActive.
  *
@@ -67,9 +67,9 @@ export function createServer(
   nymph: Nymph,
   { jsonOptions = {} }: { jsonOptions?: OptionsJson } = {},
 ) {
-  const rest = express();
-  rest.use(cookieParser());
-  rest.use(express.json(jsonOptions || {}));
+  const api = express();
+  api.use(cookieParser());
+  api.use(express.json(jsonOptions || {}));
 
   function instantiateNymph(
     _request: Request,
@@ -171,12 +171,12 @@ export function createServer(
   }
 
   // Create a new instance of Nymph for the request/response.
-  rest.use(instantiateNymph);
+  api.use(instantiateNymph);
 
   // Authenticate before the request.
-  rest.use(authenticateTilmeld);
+  api.use(authenticateTilmeld);
 
-  rest.get('/', async (request, response: NymphResponse) => {
+  api.get('/', async (request, response: NymphResponse) => {
     try {
       const { action, data } = getActionData(request);
       if (['entity', 'entities', 'uid'].indexOf(action) === -1) {
@@ -325,7 +325,7 @@ export function createServer(
     }
   });
 
-  rest.post('/', async (request, response: NymphResponse) => {
+  api.post('/', async (request, response: NymphResponse) => {
     try {
       const { action, data: dataConst } = getActionData(request);
       if (['entity', 'entities', 'uid', 'method'].indexOf(action) === -1) {
@@ -450,7 +450,7 @@ export function createServer(
             let EntityClass: EntityConstructor;
             try {
               EntityClass = response.locals.nymph.getEntityClass(data.class);
-              if (!EntityClass.restEnabled) {
+              if (!EntityClass.clientEnabled) {
                 httpError(response, 403);
                 return;
               }
@@ -697,7 +697,7 @@ export function createServer(
     }
   });
 
-  rest.put('/', async (request, response: NymphResponse) => {
+  api.put('/', async (request, response: NymphResponse) => {
     try {
       const { action, data } = getActionData(request);
       if (['entity', 'entities', 'uid'].indexOf(action) === -1) {
@@ -711,7 +711,7 @@ export function createServer(
     }
   });
 
-  rest.patch('/', async (request, response: NymphResponse) => {
+  api.patch('/', async (request, response: NymphResponse) => {
     try {
       const { action, data } = getActionData(request);
       if (['entity', 'entities'].indexOf(action) === -1) {
@@ -858,7 +858,7 @@ export function createServer(
     }
   }
 
-  rest.delete('/', async (request, response: NymphResponse) => {
+  api.delete('/', async (request, response: NymphResponse) => {
     try {
       const { action, data: dataConst } = getActionData(request);
       if (['entity', 'entities', 'uid'].indexOf(action) === -1) {
@@ -884,7 +884,7 @@ export function createServer(
           let EntityClass: EntityConstructor;
           try {
             EntityClass = response.locals.nymph.getEntityClass(entData.class);
-            if (!EntityClass.restEnabled) {
+            if (!EntityClass.clientEnabled) {
               httpError(response, 403);
               return;
             }
@@ -980,7 +980,7 @@ export function createServer(
   });
 
   // Unauthenticate after the request.
-  rest.use(unauthenticateTilmeld);
+  api.use(unauthenticateTilmeld);
 
   async function loadEntity(
     entityData: EntityJson | EntityPatch,
@@ -998,7 +998,7 @@ export function createServer(
         "Can't use Entity class directly from the front end.",
       );
     }
-    if (!EntityClass.restEnabled) {
+    if (!EntityClass.clientEnabled) {
       throw new ForbiddenClassError('Not accessible.');
     }
     let entity: EntityInterface | null;
@@ -1038,7 +1038,7 @@ export function createServer(
         "Can't use Entity class directly from the front end.",
       );
     }
-    if (!EntityClass.restEnabled) {
+    if (!EntityClass.clientEnabled) {
       throw new ForbiddenClassError('Not accessible.');
     }
     let entity: EntityInterface | null;
@@ -1157,5 +1157,5 @@ export function createServer(
     }
   }
 
-  return rest;
+  return api;
 }

@@ -1,7 +1,7 @@
 {
   "name": "@nymphjs/tilmeld",
   "version": "1.0.0-beta.156",
-  "description": "Nymph.js - Tilmeld User and Group System",
+  "description": "Nymph.js - Tilmeld Identity Management System",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

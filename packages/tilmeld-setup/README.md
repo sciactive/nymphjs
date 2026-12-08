@@ -1,6 +1,6 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# Tilmeld Setup App
+# Nymph.js - Tilmeld Setup App
 
 Application Data and Access Framework for Node.js and the browser.
 
@@ -16,9 +16,9 @@ npm install --save @nymphjs/tilmeld-setup
 
 ## Usage
 
-You need to setup a Nymph REST endpoint, then you can use the Tilmeld Setup App as another endpoint in your Express server.
+You need to setup a Nymph API endpoint, then you can use the Tilmeld Setup App as another endpoint in your Express server.
 
-IMPORTANT: Within the setup app, Tilmeld **does not** check for XSRF tokens, so **do not** put your REST endpoint under the setup app's path, or you will be vulnerable to XSRF attacks!
+IMPORTANT: Within the setup app, Tilmeld **does not** check for XSRF tokens, so **do not** put your API endpoint under the setup app's path, or you will be vulnerable to XSRF attacks!
 
 For this example, I'll use the SQLite3 driver with an in-memory database.
 
@@ -55,15 +55,15 @@ const nymph = new Nymph(
 // Create your Express app.
 const app = express();
 
-// Use the REST server.
-app.use('/rest', createServer(nymph));
+// Use the API server.
+app.use('/nymph', createServer(nymph));
 
 // Create Tilmeld setup app.
 app.use(
   '/user',
   setup(
     {
-      restUrl: 'http://localhost/rest',
+      apiUrl: 'http://localhost/nymph',
     },
     nymph,
   ),

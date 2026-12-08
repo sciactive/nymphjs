@@ -2,9 +2,9 @@ import { EntityConstructor, EntityInterface } from './Entity.types.js';
 
 export type NymphOptions = {
   /**
-   * The URL of your Nymph REST server.
+   * The URL of your Nymph API server.
    */
-  restUrl: string;
+  apiUrl: string;
   /**
    * The URL of your Nymph PubSub server.
    */

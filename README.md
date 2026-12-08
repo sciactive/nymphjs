@@ -4,7 +4,7 @@ Application Data and Access Framework for Node.js and the browser.
 
 https://nymph.io/
 
-Nymph.js includes a relational Object Graph Persistence Layer (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, a REST server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser. It allows rapid prototyping and production ready speed and features.
+Nymph.js includes a relational Object Graph Persistence Layer (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, an HTTP API server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser.
 
 Nymph uses the entity–attribute–value model and can use SQLite3, MySQL, or PostgreSQL as its database backend. You can use SQLite in development, and MySQL or Postgres in production. You can even use Nymph.js with SQLite in an Electron app.
 
@@ -14,7 +14,7 @@ Nymph.js is the framework that powers the [Port87](https://port87.com) email ser
 
 You can start using Nymph.js with just the `@nymphjs/nymph` package and one of the drivers, `@nymphjs/driver-mysql`, `@nymphjs/driver-postgresql`, or `@nymphjs/driver-sqlite3`. Check out the [readme for the Nymph package](packages/nymph/README.md).
 
-You can also set up a [REST Server](packages/server/README.md) to use Nymph remotely, a [PubSub Server](packages/pubsub/README.md) to receive updates for queries, and a [user and group management system](packages/tilmeld/README.md) to provide registration and access control.
+You can also set up an [API Server](packages/server/README.md) to use Nymph remotely, a [PubSub Server](packages/pubsub/README.md) to receive updates for queries, and a [user and group management system](packages/tilmeld/README.md) to provide registration and access control.
 
 Check out the user guide, available both [here](user-guide/01-Introduction.md) and [online](https://nymph.io/user-guide/introduction), for information about how to use Nymph.js.
 
@@ -40,9 +40,9 @@ Check out the user guide, available both [here](user-guide/01-Introduction.md) a
 
   - Servers
 
-    - [REST Server](packages/server)
+    - [HTTP API Server](packages/server)
 
-      The REST server lets you configure an endpoint for the Nymph client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
+      The API server lets you configure an endpoint for the Nymph client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
 
     - [PubSub Server](packages/pubsub)
 
@@ -50,7 +50,7 @@ Check out the user guide, available both [here](user-guide/01-Introduction.md) a
 
   - [Client](packages/client)
 
-    The Nymph Client allows you to query and push data to a Nymph REST server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
+    The Nymph Client allows you to query and push data to a Nymph API server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
 
 - [Tilmeld](packages/tilmeld)
 
@@ -79,85 +79,6 @@ Check out the user guide, available both [here](user-guide/01-Introduction.md) a
 - [GUID / Unique Code Generator](packages/guid)
 
   The GUID and unique code generators are used to generate new GUIDs for Nymph objects and various random unique strings.
-
-# Breaking Changes
-
-In version 1.0.0-beta.145, Nymph.js migrated from Joi to Valibot. The Joi props exports were replaced with Valibot props exports. This allows automatic typing based on entity schemas.
-
-In version 1.0.0-beta.141, the way state transfer works in client enabled methods changed dramatically. Methods no longer accept state from the client by default or send their state back by default. You must use the acceptStateFromClient and sendStateToClient decorators on the method on the server, and the pushState and pullState `$serverCall` options on the method on the client.
-
-Not really a breaking change, but in 1.0.0-beta.133, the TypeScript defintions changed, and now you can (and should) define and use an entity without the ".$data." part inside entity functions. Using that still works, so this change only causes TS to complain.
-
-In version 1.0.0-beta.122, the "$save()", "$patch()", and "$delete()" entity methods stopped returning a boolean, and instead throw an error on failure. The "$refresh()" method stopped returning 0 and instead throws an error on failure.
-
-In version 1.0.0-beta.110, the access control lists "acRead", "acWrite", and "acFull" became arrays of GUIDs (strings) instead of arrays of Users and Groups. The data migration from 1.0.0-beta.109 will handle this for you.
-
-In version 1.0.0-beta.109, the access control system has been rewritten to store all of its data in the "entities" tables instead of the "data" and "references" tables. This involves a migration, as reported by `needsMigration()`. You should update to version 1.0.0-beta.109 specifically, do the migration, and only once that is completed, should you update beyond version 1.0.0-beta.109.
-
-Here is the relavent portion of the docblock from `needsMigration()`:
-
-```
-'tilmeldColumns' means the entity columns for "user", "group", and access
-controls are missing, and you can get away with a live migration with
-`liveMigration('tilmeldColumns')` and doing
-`importEntityTilmeldAC(entity)` for each entity. DO NOT update to any
-version later than 1.0.0-beta.109 before this is done, or access controls
-WILL NOT work, and everyone will have access to every entity!
-```
-
-In version 1.0.0-beta.87, the Node Client package has been deprecated. It is no longer needed since Node.js 22, and you should instead use the regular client package.
-
-In version 1.0.0-beta.78, the database schema changed significantly, and data will need to be exported with an older version, then imported into a fresh database with this version. The meaning of the `contain` clause also changed to only check if the given value exists in an array.
-
-In version 1.0.0-beta.41, the server side API was rewritten to match the client side API. All synchronous database calls were removed. This is to prevent a very rare potential bug, because synchronous database calls were made outside of transactions. Here is a list of some things that changed that could break your code:
-
-- `$gatekeeper` is now async
-- no guid on `constructor` or `factorySync`
-- `checkClientUIDPermissions` is now async
-- `authenticate` is now async
-- `fillSession` is now async
-- `login` is now async
-- `loginSwitch` is now async
-- `logout` is now async
-- `logoutSwitch` is now async
-- `$addGroup` is now async
-- `$delGroup` is now async
-- `$inGroup` is now async
-- `$getLevel` is now async
-- `$ready` changed to `$wake`
-- `$readyAll` changed to `$wakeAll`
-
-You will also now need to call `$wake` on sleeping references before you access their data or they will throw and error.
-
-# Development
-
-To develop Nymph.js, checkout the repo and run:
-
-```sh
-npm i
-```
-
-Once you make changes in one package, you can either build that package directly or build all packages with `npm run build` in the root directory, then the other packages will be aware of the changes.
-
-## Testing
-
-When you're ready to run all the tests, in a separate shell, bring up the test DBs.
-
-```sh
-npm run test:db:start
-```
-
-Now in your main terminal, you can run the tests.
-
-```sh
-npm run test
-```
-
-Once you're all done, in your main terminal, you can bring down the test DBs (don't use Ctrl-C where the tests are running).
-
-```sh
-npm run test:db:stop
-```
 
 # Human Authorship
 

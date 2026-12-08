@@ -130,7 +130,7 @@ export default class Nymph {
 
   private requestCallbacks: RequestCallback[] = [];
   private responseCallbacks: ResponseCallback[] = [];
-  private restUrl: string = '';
+  private apiUrl: string = '';
   public weakCache = false;
   public weakCacheKeepDirtyData = false;
   /**
@@ -153,7 +153,7 @@ export default class Nymph {
   public returnNullOnNotFound = false;
 
   public constructor(NymphOptions: NymphOptions) {
-    this.restUrl = NymphOptions.restUrl;
+    this.apiUrl = NymphOptions.apiUrl;
     // @ts-ignore TS doesn't know about WeakRef.
     this.weakCache = !!NymphOptions.weakCache && typeof WeakRef !== 'undefined';
     this.weakCacheKeepDirtyData = !!NymphOptions.weakCacheKeepDirtyData;
@@ -244,7 +244,7 @@ export default class Nymph {
   public async newUID(name: string) {
     const data: NymphNewUidRequest = { action: 'uid', data: name };
     const result = await this.requester.POST({
-      url: this.restUrl,
+      url: this.apiUrl,
       headers: { ...this.headers },
       dataType: 'text',
       data,
@@ -255,7 +255,7 @@ export default class Nymph {
   public async setUID(name: string, value: number) {
     const data: NymphSetUidRequest = { action: 'uid', data: { name, value } };
     return await this.requester.PUT({
-      url: this.restUrl,
+      url: this.apiUrl,
       headers: { ...this.headers },
       dataType: 'json',
       data,
@@ -271,7 +271,7 @@ export default class Nymph {
     }
     if (promise == null) {
       promise = this.requester.GET({
-        url: this.restUrl,
+        url: this.apiUrl,
         headers: { ...this.headers },
         dataType: 'text',
         data,
@@ -287,7 +287,7 @@ export default class Nymph {
   public async deleteUID(name: string) {
     const data: NymphDeleteUidRequest = { action: 'uid', data: name };
     return await this.requester.DELETE({
-      url: this.restUrl,
+      url: this.apiUrl,
       headers: { ...this.headers },
       dataType: 'text',
       data,
@@ -392,7 +392,7 @@ export default class Nymph {
       };
     }
     const response = await this.requester[method]({
-      url: this.restUrl,
+      url: this.apiUrl,
       headers: { ...this.headers },
       dataType: 'json',
       data: body,
@@ -500,7 +500,7 @@ export default class Nymph {
   ): Promise<EntityJson<T> | string | number | null> {
     if (options.class instanceof Entity) {
       throw new InvalidRequestError(
-        "You can't make REST requests with the base Entity class.",
+        "You can't make API requests with the base Entity class.",
       );
     }
     // Set up options and selectors.
@@ -521,7 +521,7 @@ export default class Nymph {
     }
     if (promise == null) {
       promise = this.requester.GET({
-        url: this.restUrl,
+        url: this.apiUrl,
         headers: { ...this.headers },
         dataType: 'json',
         data: query,
@@ -571,7 +571,7 @@ export default class Nymph {
       }
       if (promise == null) {
         promise = this.requester.GET({
-          url: this.restUrl,
+          url: this.apiUrl,
           headers: { ...this.headers },
           dataType: 'json',
           data: query,
@@ -718,7 +718,7 @@ export default class Nymph {
       };
     }
     return await this.requester.DELETE({
-      url: this.restUrl,
+      url: this.apiUrl,
       headers: { ...this.headers },
       dataType: 'json',
       data,
@@ -768,7 +768,7 @@ export default class Nymph {
     }
 
     const result = await this.requester.POST({
-      url: this.restUrl,
+      url: this.apiUrl,
       headers: { ...this.headers },
       dataType: 'json',
       data,
@@ -795,7 +795,7 @@ export default class Nymph {
       },
     };
     const result = await this.requester.POST({
-      url: this.restUrl,
+      url: this.apiUrl,
       headers: { ...this.headers },
       dataType: 'json',
       data,
@@ -820,7 +820,7 @@ export default class Nymph {
       },
     };
     const iterable = await this.requester.POST_ITERATOR({
-      url: this.restUrl,
+      url: this.apiUrl,
       headers: { ...this.headers },
       dataType: 'json',
       data,

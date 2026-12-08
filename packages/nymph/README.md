@@ -1,12 +1,12 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# Nymph Object Graph Persistence Layer
+# Nymph.js - Nymph
 
 Application Data and Access Framework for Node.js and the browser.
 
 https://nymph.io/
 
-Nymph.js includes a relational Object Graph Persistence Layer (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, a REST server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser. It allows rapid prototyping and production ready speed and features.
+Nymph.js includes a relational Object Graph Persistence Layer (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, an HTTP API server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser.
 
 Nymph uses the entity–attribute–value model and can use SQLite3, MySQL, or PostgreSQL as its database backend. You can use SQLite in development, and MySQL or Postgres in production. You can even use Nymph.js with SQLite in an Electron app.
 

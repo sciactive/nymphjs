@@ -175,13 +175,13 @@ export default class Entity<T extends {} = {}> implements EntityInterface {
    */
   public static pubSubEnabled = true;
   /**
-   * Whether this entity should be accessible on the frontend through the REST
+   * Whether this entity should be accessible on the frontend through the API
    * server.
    *
    * If this is false, any request from the client that attempts to use this
    * entity will fail.
    */
-  public static restEnabled = true;
+  public static clientEnabled = true;
   /**
    * Properties that will not be searchable from the frontend. If the frontend
    * includes any of these properties in any of their clauses, they will be

@@ -62,7 +62,7 @@ describe('Tilmeld Client', () => {
     server = app.listen(5084);
 
     const nymph = new Nymph({
-      restUrl: 'http://localhost:5084/test/',
+      apiUrl: 'http://localhost:5084/test/',
       ...(clientConfig ?? {}),
     });
     const User = nymph.addEntityClass(UserClass);

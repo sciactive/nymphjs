@@ -24,14 +24,14 @@ const app = express();
 app.use('/test', createServer(nymphServer));
 const server = app.listen(5080);
 
-const REST_URL = 'http://localhost:5080/test/';
+const API_URL = 'http://localhost:5080/test/';
 const nymph = new Nymph({
-  restUrl: REST_URL,
+  apiUrl: API_URL,
 });
 const Employee = nymph.addEntityClass(EmployeeClass);
 const Restricted = nymph.addEntityClass(RestrictedClass);
 
-describe('Nymph REST Server and Client', () => {
+describe('Nymph API Server and Client', () => {
   async function createJane() {
     const jane = await Employee.factory();
     jane.name = 'Jane Doe';
@@ -268,7 +268,7 @@ describe('Nymph REST Server and Client', () => {
 
   it('try to get a non-existent entity without error', async () => {
     const nymph = new Nymph({
-      restUrl: REST_URL,
+      apiUrl: API_URL,
       returnNullOnNotFound: true,
     });
     const Employee = nymph.addEntityClass(EmployeeClass);

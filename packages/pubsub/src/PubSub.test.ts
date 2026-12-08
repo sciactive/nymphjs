@@ -3,7 +3,7 @@ import SQLite3Driver from '@nymphjs/driver-sqlite3';
 import { Nymph as NymphServer } from '@nymphjs/nymph';
 import type { PubSubSubscription, PubSubUpdate } from '@nymphjs/client';
 import { Nymph, PubSub } from '@nymphjs/client';
-import createRestServer from '@nymphjs/server';
+import createAPIServer from '@nymphjs/server';
 import {
   EmployeeModel as EmployeeModelClass,
   Employee as EmployeeClass,
@@ -38,13 +38,13 @@ const PubSubDisabledModel = nymphServer.addEntityClass(
 const removePublisher = PubSubServer.initPublisher(pubSubConfig, nymphServer);
 
 const app = express();
-app.use(createRestServer(nymphServer));
+app.use(createAPIServer(nymphServer));
 const server = app.listen(5082);
 
 const pubsubServer = createServer(5083, pubSubConfig, nymphServer);
 
 const nymphOptions = {
-  restUrl: 'http://localhost:5082/',
+  apiUrl: 'http://localhost:5082/',
   pubsubUrl: 'ws://localhost:5083/',
   noConsole: true,
 };
@@ -54,7 +54,7 @@ const Employee = nymph.addEntityClass(EmployeeClass);
 const Restricted = nymph.addEntityClass(RestrictedClass);
 const PubSubDisabled = nymph.addEntityClass(PubSubDisabledClass);
 
-describe('Nymph REST Server and Client', () => {
+describe('Nymph API Server and Client', () => {
   async function createJane() {
     const jane = await Employee.factory();
     jane.name = 'Jane Doe';
@@ -935,7 +935,7 @@ describe('Nymph REST Server and Client', () => {
     pubsub.close(); // close PubSub client.
     await closed;
     pubsubServer.close(); // close PubSub server.
-    server.close(); // close REST server.
+    server.close(); // close API server.
 
     // Wait for the next event loop to prevent websocket importing something
     // after jest teardown.

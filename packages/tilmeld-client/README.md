@@ -1,6 +1,6 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# Tilmeld Client
+# Nymph.js - Tilmeld Client
 
 Application Data and Access Framework for Node.js and the browser.
 
@@ -30,7 +30,7 @@ import {
 } from '@nymphjs/tilmeld-client';
 
 const nymph = new Nymph({
-  restUrl: 'https://yournymphrestserver/path/to/your/endpoint',
+  apiUrl: 'https://yournymphapiserver/path/to/your/endpoint',
 });
 const User = nymph.addEntityClass(UserClass);
 const Group = nymph.addEntityClass(GroupClass);

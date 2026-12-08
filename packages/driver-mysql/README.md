@@ -1,6 +1,6 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# Nymph MySQL Driver
+# Nymph.js - MySQL Driver
 
 Application Data and Access Framework for Node.js and the browser.
 

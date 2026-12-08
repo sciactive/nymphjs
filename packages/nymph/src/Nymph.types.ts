@@ -274,7 +274,7 @@ export const OptionsSchema = v.strictObject({
    */
   return: v.optional(v.picklist(['entity', 'object', 'guid', 'count'])),
   /**
-   * Will be 'client' if the query came from a REST request or the PubSub
+   * Will be 'client' if the query came from the API server or the PubSub
    * server. (Mainly used in Tilmeld for access control.)
    */
   source: v.optional(v.literal('client')),
@@ -288,7 +288,7 @@ export const OptionsSchema = v.strictObject({
   /**
    * If true, Tilmeld will not filter returned entities according to access
    * controls. (If Tilmeld is installed.) (This is always set to false by the
-   * REST endpoint and PubSub server.)
+   * API endpoint and PubSub server.)
    */
   skipAc: v.optional(v.boolean()),
 });

@@ -29,12 +29,12 @@ const nymph = new Nymph(
 
 const app = express();
 
-app.use('/rest', createServer(nymph));
+app.use('/nymph', createServer(nymph));
 app.use(
   '/user',
   setup(
     {
-      restUrl: 'http://localhost:8080/rest',
+      apiUrl: 'http://localhost:8080/nymph',
       weakCache: true,
       weakCacheKeepDirtyData: true,
     },

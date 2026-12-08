@@ -31,7 +31,7 @@ export interface Config {
    *
    * ***************************************************************************
    * This portion of the app will **not** check for the XSRF token, so make sure
-   * your REST endpoint is **not** under this URL.
+   * your API endpoint is **not** under this URL.
    * ***************************************************************************
    */
   setupPath: string;

@@ -1,12 +1,12 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# Nymph Client
+# Nymph.js - Client
 
 Application Data and Access Framework for Node.js and the browser.
 
 https://nymph.io/
 
-The Nymph Client allows you to query and push data to a Nymph REST server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
+The Nymph Client allows you to query and push data to a Nymph API server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
 
 For Tilmeld user authentication, be sure to load the [Tilmeld Client](../tilmeld-client/README.md) entities as well.
 
@@ -27,7 +27,7 @@ import { Nymph, PubSub } from '@nymphjs/client';
 import TodoClass from './Todo.js';
 
 const nymphOptions = {
-  restUrl: 'https://yournymphrestserver/path/to/your/endpoint',
+  apiUrl: 'https://yournymphapiserver/path/to/your/endpoint',
   pubsubUrl: 'wss://yournymphpubsubserver',
 };
 const nymph = new Nymph(nymphOptions);

@@ -1,6 +1,6 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# PubSub Server
+# Nymph.js - PubSub Server
 
 Application Data and Access Framework for Node.js and the browser.
 
@@ -37,7 +37,7 @@ const nymph = new Nymph(
 PubSub.initPublisher(pubSubConfig, nymph);
 ```
 
-Now, on your PubSub server, you can use the createServer function to create a new PubSub server using HTTP (without TLS). If you want, this can be done on the same server you use as a REST server, with a different port.
+Now, on your PubSub server, you can use the createServer function to create a new PubSub server using HTTP (without TLS). If you want, this can be done on the same server you use as an API server, with a different port.
 
 ```ts
 import SQLite3Driver from '@nymphjs/driver-sqlite3';

@@ -252,6 +252,12 @@ export default class Nymph {
       );
     }
 
+    if ('restEnabled' in EntityClass) {
+      throw new Error(
+        'The restEnabled static property has been renamed clientEnabled.',
+      );
+    }
+
     // Check that it doesn't have the same etype as any other class.
     for (const ExistingClass of Object.values(this.entityClasses)) {
       if (
@@ -753,10 +759,10 @@ export default class Nymph {
    *   10). Defaults to "cdate".
    * - return - What to return. "entity", "object", "guid", or "count". Defaults
    *   to "entity".
-   * - source - Will be 'client' if the query came from a REST call.
+   * - source - Will be 'client' if the query came from a client request.
    * - skipAc - If true, Tilmeld will not filter returned entities according to
    *   access controls. (If Tilmeld is installed.) (This is *always* set to
-   *   false by the REST server.)
+   *   false by the API server and PubSub server.)
    *
    * If a class is specified, it must have a factory() static method that
    * returns a new instance.

@@ -15,7 +15,7 @@
 
   <p>
     Tilmeld uses Nymph entities to store users and groups. It allows users to
-    register and log in using the Nymph REST endpoint.
+    register and log in using the Nymph API endpoint.
   </p>
 
   <h3>Users</h3>

@@ -1,6 +1,6 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# Nymph SQLite3 Driver
+# Nymph.js - SQLite3 Driver
 
 Application Data and Access Framework for Node.js and the browser.
 

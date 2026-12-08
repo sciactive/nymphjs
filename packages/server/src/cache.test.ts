@@ -21,13 +21,13 @@ app.use('/test', createServer(nymphServer));
 const server = app.listen(5081);
 
 const nymph = new Nymph({
-  restUrl: 'http://localhost:5081/test/',
+  apiUrl: 'http://localhost:5081/test/',
   weakCache: true,
   weakCacheKeepDirtyData: true,
 });
 const Employee = nymph.addEntityClass(EmployeeClass);
 
-describe('Nymph REST Server and Client with Client Weak Ref Cache', () => {
+describe('Nymph API Server and Client with Client Weak Ref Cache', () => {
   async function createJane() {
     const jane = await Employee.factory();
     jane.name = 'Jane Doe';

@@ -3,7 +3,7 @@
  */
 export interface Config {
   /**
-   * When querying for multiple entities with NymphREST, if the list is empty,
+   * When querying for multiple entities with NymphQL, if the list is empty,
    * return a 404 error.
    */
   emptyListError: boolean;
