@@ -16,7 +16,7 @@ You can start using Nymph.js with just the `@nymphjs/nymph` package and one of t
 
 You can also set up a [REST Server](packages/server/README.md) to use Nymph remotely, a [PubSub Server](packages/pubsub/README.md) to receive updates for queries, and a [user and group management system](packages/tilmeld/README.md) to provide registration and access control.
 
-Check out the [user guide](https://nymph.io/user-guide/introduction) for information about how to use Nymph.js.
+Check out the user guide, available both [here](user-guide/01-Introduction.md) and [online](https://nymph.io/user-guide/introduction), for information about how to use Nymph.js.
 
 # Nymph.js Packages
 
