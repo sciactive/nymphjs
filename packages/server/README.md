@@ -1,6 +1,6 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# Nymph.js - HTTP API Server
+# HTTP API Server
 
 Application Data and Access Framework - https://nymph.io/
 

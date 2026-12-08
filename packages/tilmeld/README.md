@@ -1,6 +1,6 @@
 <div align="center"><img src="https://nymph.io/images/logo.png" width="400" height="400" alt="Nymph.js" /></div>
 
-# Nymph.js - Tilmeld Identity Management System
+# Tilmeld Identity Management System
 
 Application Data and Access Framework - https://nymph.io/
 
