@@ -1,6 +1,6 @@
 {
   "name": "@nymphjs/nymph",
-  "version": "1.0.0-beta.156",
+  "version": "1.0.0-rc.1",
   "description": "Application Data and Access Framework for Node.js and the Browser",
   "type": "module",
   "main": "dist/index.js",
@@ -42,7 +42,7 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "@nymphjs/guid": "^1.0.0-beta.156",
+    "@nymphjs/guid": "^1.0.0-rc.1",
     "@sciactive/tokenizer": "^3.4.0",
     "debug": "^4.4.3",
     "locutus": "^3.0.36",

@@ -1,6 +1,6 @@
 {
   "name": "@nymphjs/guid",
-  "version": "1.0.0-beta.156",
+  "version": "1.0.0-rc.1",
   "description": "Nymph.js - GUID Generator",
   "type": "module",
   "main": "dist/index.js",

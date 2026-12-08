@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.1](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-beta.156...v1.0.0-rc.1) (2026-12-08)
+
+### Features
+
+- rename rest server to api server ([acd7760](https://forge.sciactive.com/sciactive/nymphjs/commits/acd77601d18869180650bf50f9c0703967ee1d15))
+
 # [1.0.0-beta.156](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-beta.155...v1.0.0-beta.156) (2026-12-04)
 
 **Note:** Version bump only for package @nymphjs/client

@@ -1,6 +1,6 @@
 {
   "name": "@nymphjs/sorter",
-  "version": "1.0.0-beta.156",
+  "version": "1.0.0-rc.1",
   "description": "Nymph.js - Entity Sorter",
   "type": "module",
   "main": "dist/index.js",
