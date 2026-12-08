@@ -2,11 +2,9 @@
 
 # Nymph.js - Entity Sorter
 
-Application Data and Access Framework for Node.js and the browser.
+Application Data and Access Framework - https://nymph.io/
 
-https://nymph.io/
-
-The Nymph Entity Sorter lets you sort entities by their properties, including hierarchically.
+The Entity Sorter lets you sort entities by their properties, including hierarchically.
 
 ## Installation
 

@@ -4,17 +4,62 @@ Application Data and Access Framework for Node.js and the browser.
 
 https://nymph.io/
 
-Nymph.js includes a relational Object Graph Persistence Layer (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, an HTTP API server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser.
+Nymph.js is
 
-Nymph uses the entity–attribute–value model and can use SQLite3, MySQL, or PostgreSQL as its database backend. You can use SQLite in development, and MySQL or Postgres in production. You can even use Nymph.js with SQLite in an Electron app.
+- An Object Graph Persistence Layer (Nymph)
+  - on MySQL
+  - PostgreSQL
+  - or SQLite3
+  - with an HTTP API Server
+  - a PubSub Server
+  - and a front end client library
+- An Identity Management System (Tilmeld)
+  - with granular access controls
+  - ability based permissions
+  - two factor authentication
+  - and LDAP integration
+- A Querying System (NymphQL)
+  - with a powerful, programmatic query language
+  - atomic, nested transactions
+  - and full text search
+  - that can be used from the browser
+  - with a client-safe query parser
 
 Nymph.js is the framework that powers the [Port87](https://port87.com) email service. It also powers [Nephele](https://forge.sciactive.com/sciactive/nephele)'s deduplication adapter.
+
+# Features
+
+Write simple JSON search queries, with automatic access control built right in, and get updated on the client automatically with any changes. You work with the data the same way on both the server and the client.
+
+- Fast
+
+  Nymph.js is blazing fast. Not just in processing, but Nymph.js can be used for rapid prototyping.
+
+- Secure
+
+  Nymph.js provides an optional user and group manager called Tilmeld that secures your app based on granular permission controls.
+
+- Reactive
+
+  Nymph.js' publish/subscribe server makes it easy to build collaborative apps. Subscribe to queries from the client and be updated when the data changes.
+
+- Consistent
+
+  Nymph.js supports atomic, nested transactions to ensure data integrity. Nothing is actually written to the database until the top level transaction is committed.
+
+- Powerful
+
+  Nymph.js provides a robust query language with a full text search engine to provide fast results when searching through millions of entities.
+
+- Open Source
+
+  Nymph.js is licensed under the Apache License 2.0. It's what you need to build the data layer in your app, and can never be taken away from you.
 
 # Getting Started
 
 You can start using Nymph.js with just the `@nymphjs/nymph` package and one of the drivers, `@nymphjs/driver-mysql`, `@nymphjs/driver-postgresql`, or `@nymphjs/driver-sqlite3`. Check out the [readme for the Nymph package](packages/nymph/README.md).
 
-You can also set up an [API Server](packages/server/README.md) to use Nymph remotely, a [PubSub Server](packages/pubsub/README.md) to receive updates for queries, and a [user and group management system](packages/tilmeld/README.md) to provide registration and access control.
+You can also set up an [API Server](packages/server/README.md) to use Nymph on the client, a [PubSub Server](packages/pubsub/README.md) to receive updates for queries, and an [identity management system](packages/tilmeld/README.md) to provide user registration and access controls.
 
 Check out the user guide, available both [here](user-guide/01-Introduction.md) and [online](https://nymph.io/user-guide/introduction), for information about how to use Nymph.js.
 
@@ -42,23 +87,23 @@ Check out the user guide, available both [here](user-guide/01-Introduction.md) a
 
     - [HTTP API Server](packages/server)
 
-      The API server lets you configure an endpoint for the Nymph client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
+      The API server lets you configure an endpoint for the Nymph.js Client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
 
     - [PubSub Server](packages/pubsub)
 
-      The PubSub server provides a WebSocket server that allows Nymph to publish changes and the Nymph Client to subscribe to those changes. You can subscribe to individual entities, entity queries, or UIDs.
+      The PubSub server provides a WebSocket server that allows Nymph to publish changes and the Nymph.js Client to subscribe to those changes. You can subscribe to individual entities, entity queries, or UIDs.
 
   - [Client](packages/client)
 
-    The Nymph Client allows you to query and push data to a Nymph API server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
+    The Nymph.js Client allows you to query and push data to a Nymph API server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
 
 - [Tilmeld](packages/tilmeld)
 
-  Tilmeld (the d is silent) is a user and group management, access control, and authentication system for Nymph. It allows creation and management of users and groups, including the ability to manage multiple domains. It provides strict access controls to protect entities from unauthorized access/modification. It allows for granting and revoking ad hoc abilities to users and groups, then checking for those abilities. It provides authentication services and features protection against XSRF attacks.
+  Tilmeld (the d is silent) is an identity management, access control, and authentication system for Nymph. It allows creation and management of users and groups, including the ability to manage multiple domains. It provides strict access controls to protect entities from unauthorized access/modification. It allows for granting and revoking ad hoc abilities to users and groups, then checking for those abilities. It provides authentication services, with support for two factor auth and LDAP, and features protection against XSRF attacks.
 
   - [Tilmeld Client](packages/tilmeld-client)
 
-    The Tilmeld Client lets you register, login, and perform user account related functions remotely on a Nymph server.
+    The Tilmeld Client lets you register, login, and perform user account related functions remotely on a Nymph.js API server.
 
   - [Tilmeld Components](packages/tilmeld-components)
 
@@ -70,15 +115,15 @@ Check out the user guide, available both [here](user-guide/01-Introduction.md) a
 
 - [Entity Sorter](packages/sorter)
 
-  The Nymph Entity Sorter lets you sort entities by their properties, including hierarchically.
+  The Entity Sorter lets you sort entities by their properties, including hierarchically.
 
 - [Query Parser](packages/query-parser)
 
-  The Query Parser is a utility for creating complex Nymph entity queries from a simple text input. Essentially, it turns a string into a Nymph query.
+  The Query Parser is a utility for creating complex NymphQL queries from a simple text input. Essentially, it turns a string into a NymphQL query.
 
 - [GUID / Unique Code Generator](packages/guid)
 
-  The GUID and unique code generators are used to generate new GUIDs for Nymph objects and various random unique strings.
+  The GUID and unique code generators are used to generate new GUIDs for entities and various random unique strings.
 
 # Human Authorship
 

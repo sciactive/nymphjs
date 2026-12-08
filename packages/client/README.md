@@ -2,11 +2,9 @@
 
 # Nymph.js - Client
 
-Application Data and Access Framework for Node.js and the browser.
+Application Data and Access Framework - https://nymph.io/
 
-https://nymph.io/
-
-The Nymph Client allows you to query and push data to a Nymph API server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
+The Nymph.js Client allows you to query and push data to a Nymph API server from the browser or Node.js. You can also subscribe to entities and queries on a Nymph PubSub server and be notified of changes.
 
 For Tilmeld user authentication, be sure to load the [Tilmeld Client](../tilmeld-client/README.md) entities as well.
 

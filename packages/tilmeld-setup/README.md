@@ -2,9 +2,7 @@
 
 # Nymph.js - Tilmeld Setup App
 
-Application Data and Access Framework for Node.js and the browser.
-
-https://nymph.io/
+Application Data and Access Framework - https://nymph.io/
 
 The Tilmeld Setup App allows administrators to create, modify, and delete users and groups and configure how Tilmeld works. It also acts as the endpoint for email address verification.
 

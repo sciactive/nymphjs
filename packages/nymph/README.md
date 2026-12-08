@@ -2,17 +2,19 @@
 
 # Nymph.js - Nymph
 
-Application Data and Access Framework for Node.js and the browser.
+Application Data and Access Framework - https://nymph.io/
 
-https://nymph.io/
+## Object Graph Persistence Layer
 
-Nymph.js includes a relational Object Graph Persistence Layer (Nymph) with nested, atomic transactions, a powerful query language, a user and group manager (Tilmeld) with granular access controls, an HTTP API server, a publish/subscribe server (PubSub) for real time collaboration, and a client for Node.js and the browser.
+Data in Nymph.js applications are stored in objects called _entities_. Entities can contain any data representable in JSON _and_ other entities. _Connecting entities_ by storing them inside the data of other entities creates the **object graph**. Nymph is the application **layer** that **persists** this object graph to the underlying database.
 
-Nymph uses the entity–attribute–value model and can use SQLite3, MySQL, or PostgreSQL as its database backend. You can use SQLite in development, and MySQL or Postgres in production. You can even use Nymph.js with SQLite in an Electron app.
+Nymph is an [ACID compliant](https://en.wikipedia.org/wiki/ACID) data layer. It supports nested, atomic transactions, ensuring database consistency.
 
-Nymph.js is the framework that powers the [Port87](https://port87.com) email service. It also powers [Nephele](https://forge.sciactive.com/sciactive/nephele)'s deduplication adapter.
+**NymphQL** is the query language that Nymph.js applications use to select entities from the object graph. Nearly any application that could use a relational database to store its data could just as easily use an object graph.
 
-The Nymph package provides the base level classes and utilities to query the database, save data to it, and define different data types.
+NymphQL features a Full-Text-Search engine, that works consistently across all of its database drivers, with a simple, intuitive syntax.
+
+Nymph uses the entity–attribute–value model and can use SQLite3, MySQL, or PostgreSQL as its database backend. Nymph works anywhere Node.js does, even with SQLite in an Electron app.
 
 ## Installation
 

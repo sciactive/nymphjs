@@ -2,11 +2,9 @@
 
 # Nymph.js - HTTP API Server
 
-Application Data and Access Framework for Node.js and the browser.
+Application Data and Access Framework - https://nymph.io/
 
-https://nymph.io/
-
-The API server lets you configure an endpoint for the Nymph client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
+The API server lets you configure an endpoint for the Nymph.js Client to query and push data to. The server provides this endpoint as an Express middleware, which can be used in a new or existing Express (or compatible) server.
 
 ## Installation
 

@@ -2,11 +2,9 @@
 
 # Nymph.js - Tilmeld Client
 
-Application Data and Access Framework for Node.js and the browser.
+Application Data and Access Framework - https://nymph.io/
 
-https://nymph.io/
-
-The Tilmeld Client lets you register, login, and perform user account related functions remotely on a Nymph server.
+The Tilmeld Client lets you register, login, and perform user account related functions remotely on a Nymph.js API server.
 
 ## Installation
 

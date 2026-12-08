@@ -2,9 +2,7 @@
 
 # Nymph.js - Tilmeld Components
 
-Application Data and Access Framework for Node.js and the browser.
-
-https://nymph.io/
+Application Data and Access Framework - https://nymph.io/
 
 The Tilmeld Components are front end registration/login, account recovery, account details, and password change components built with [Svelte](https://svelte.dev/) and [SMUI](https://sveltematerialui.com/).
 

@@ -2,11 +2,9 @@
 
 # Nymph.js - GUID Generator
 
-Application Data and Access Framework for Node.js and the browser.
+Application Data and Access Framework - https://nymph.io/
 
-https://nymph.io/
-
-The GUID and unique code generators are used to generate new GUIDs for Nymph objects and various random unique strings.
+The GUID and unique code generators are used to generate new GUIDs for entities and various random unique strings.
 
 ## Installation
 

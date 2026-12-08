@@ -2,9 +2,7 @@
 
 # Nymph.js - PostgreSQL Driver
 
-Application Data and Access Framework for Node.js and the browser.
-
-https://nymph.io/
+Application Data and Access Framework - https://nymph.io/
 
 The PostgreSQL driver lets you configure Nymph to query and save data to a Postgres database.
 
