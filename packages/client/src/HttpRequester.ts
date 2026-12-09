@@ -142,7 +142,8 @@ export class HttpRequester {
     const dataString = JSON.stringify(opt.data);
     let url = opt.url;
     if (method === 'GET') {
-      // TODO: what should this size be?
+      // TODO: what should this size be, when URLs are too long?
+      // possibly also use this: https://www.rfc-editor.org/rfc/rfc10008.html
       // && dataString.length < 1) {
       url = HttpRequester.makeUrl(opt.url, opt.data);
     }
@@ -227,7 +228,8 @@ export class HttpRequester {
     const dataString = JSON.stringify(opt.data);
     let url = opt.url;
     if (method === 'GET') {
-      // TODO: what should this size be?
+      // TODO: what should this size be, when URLs are too long?
+      // possibly also use this: https://www.rfc-editor.org/rfc/rfc10008.html
       // && dataString.length < 1) {
       url = HttpRequester.makeUrl(opt.url, opt.data);
     }

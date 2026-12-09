@@ -905,7 +905,6 @@ export default class Nymph {
    * @param options The options.
    * @param selectors Unlimited optional selectors to search for. If none are given, all entities are retrieved for the given options.
    * @returns An array of entities or guids, or a count.
-   * @todo Use an asterisk to specify any variable.
    */
   public async getEntities<T extends EntityConstructor = EntityConstructor>(
     options: Options<T> & { return: 'count' },

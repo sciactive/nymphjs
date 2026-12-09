@@ -679,7 +679,7 @@ export default class PubSub {
     this.config.logger(
       'error',
       new Date().toISOString(),
-      `An error occured. (${e.message}, ${this.remoteAddresses.get(ws)})`,
+      `An error occurred. (${e.message}, ${this.remoteAddresses.get(ws)})`,
     );
   }
 
