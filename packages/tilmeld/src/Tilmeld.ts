@@ -530,7 +530,7 @@ export default class Tilmeld implements TilmeldInterface {
         }
         if (entity.group == null) {
           const group = user.group;
-          if (group != null && group.guid != null) {
+          if (group != null) {
             entity.group = group;
           }
         }
