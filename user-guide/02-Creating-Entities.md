@@ -26,42 +26,39 @@ let superPosts = await nymph.getEntities(
 blogPost.$inArray(superPosts); // true
 ```
 
-Be cautious when saving an entity in another entity's property. If the referenced entity is newly created and does not have a GUID, Nymph might not be able to retrieve it later. Always save the referenced entity first, so any errors can be caught.
+Be cautious when saving an entity in another entity's property. If the referenced entity is newly created, Nymph might not be able to retrieve it later. Always save the referenced entity first, so any errors can be caught.
 
 If you're in a transaction, this is less of a concern, because you can roll back the transaction, but it's still better to be cautious. Technically, as long as both entities are saved successfully, doing it the wrong way will work, because the referenced entity is given a guaranteed GUID when the parent entity is saved, but also don't rely on that.
 
-If you're saving a circular reference (each entity is referenced by the other), the only safe way to do it is in a transaction.
+If you're saving a circular reference (each entity is referenced by the other), the only safe way to do it is in a transaction. This is how Tilmeld saves new users and their generated primary groups (`user.group = group` and `group.user = user`).
 
-```ts title="Saving a Referenced Entity the **Right** Way"
+```ts title="Saving a Referenced Entity the Right Way"
 let entity = await Entity.factory();
 entity.foo = await Entity.factory();
 
-entity.foo.bar = 'It works!';
 await entity.foo.$save(); // Saving the referenced entity first! :)
 await entity.$save(); // now foo has been saved.
 
-const guid = entity.guid;
-entity = await Entity.factory(guid);
+// later...
 
-entity.foo.guid == null; // False
-console.log(entity.foo.bar); // Outputs 'It works!'.
+let check = await Entity.factory(entity.guid);
+await check.foo.$wake(); // no error, everything good :)
 ```
 
-```ts title="Saving a Referenced Entity the **Wrong** Way"
+```ts title="Saving a Referenced Entity the Wrong Way"
 let entity = await Entity.factory();
 entity.foo = await Entity.factory();
 
 await entity.$save(); // foo hasn't been saved yet!
+await entity.foo.$save(); // throws an error for some reason, maybe DB is down
 
-entity.foo.bar = 'It works!';
-await entity.foo.$save();
+// later...
 
-const guid = entity.guid;
-entity = await Entity.factory(guid);
-
-entity.foo.guid == null; // True
-console.log(entity.foo.bar); // Outputs undefined.
+let check = await Entity.factory(entity.guid);
+await check.foo.$wake(); // throws an error because foo never got saved
 ```
+
+But, again, it's **much safer** to just use a transaction for this, since these entities are related, so this whole operation should be atomic anyway. Consistent databases make for happy users.
 
 When an entity is loaded, it does not request its referenced entities from Nymph. Instead, it creates instances without data called "sleeping references". You can use `$wake` on the entity or `$wakeAll` on the parent entity to get the entity's data from the DB. The `$wakeAll` method will awaken all sleeping references in the entity's data. You can call `$clearCache` in Node.js or `$refresh` in the client to turn all the entities back into sleeping references.
 

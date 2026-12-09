@@ -70,7 +70,7 @@ Each of these assignments also **only** happens if the property does not already
 
 ## Skip Access Controls
 
-Sometimes you need to access entities that the currently logged in user doesn't have access to. For that, you use the `skipAc` option on your query. (Don't worry, this option only works on the backend.) Entities will remember when they are retrieved using `skipAc`, and will awaken any sleeping references also using `skipAc`. You can tell an entity to start using `skipAc` with the `$useSkipAc` method (but be careful, any current sleeping references in its data still won't use `skipAc` unless you call `$refresh` to reload them or call `$useSkipAc` on them too).
+Sometimes you need to access entities that the currently logged in user doesn't have access to. For that, you use the `skipAc` option on your query. (Don't worry, this option only works on the backend.) Entities will remember when they are retrieved using `skipAc`, and will awaken any sleeping references also using `skipAc`. You can tell an entity to start using `skipAc` with the `$useSkipAc` method (but be careful, any current sleeping references in its data still won't use `skipAc` unless you call `$clearCache` to reload them or call `$useSkipAc` on them too).
 
 Tilmeld will check for `$tilmeldSaveSkipAC` and `$tilmeldDeleteSkipAC` methods before checking access controls on `$save` and `$delete` calls respectively. If these methods exist and return true, the access control checks will be skipped. Here is an example of how to define `$saveSkipAC` and `$deleteSkipAC` methods using this feature.
 
