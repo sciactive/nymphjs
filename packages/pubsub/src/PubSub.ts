@@ -760,6 +760,14 @@ export default class PubSub {
       );
       return;
     }
+    if (!EntityClass.clientEnabled) {
+      this.config.logger(
+        'error',
+        new Date().toISOString(),
+        'Entity class not client enabled.',
+      );
+      return;
+    }
     try {
       ({ options: clientOptions, selectors } = clearSearchRestrictedData({
         options: clientOptions,
@@ -784,6 +792,18 @@ export default class PubSub {
       // Client is subscribing to a query.
 
       // First subscribe to qrefQueries, giving this one as a reference.
+      for (const qrefQuery of qrefQueries) {
+        let [options] = qrefQuery;
+        // Check that all of the classes are client enabled.
+        if (options.class == null || !options.class.clientEnabled) {
+          this.config.logger(
+            'error',
+            new Date().toISOString(),
+            'Qref entity class not provided or not client enabled.',
+          );
+          return;
+        }
+      }
       for (const qrefQuery of qrefQueries) {
         let [options, ...selectors] = qrefQuery;
         options = entityConstructorsToClassNames(options);

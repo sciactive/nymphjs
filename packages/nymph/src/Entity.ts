@@ -42,7 +42,7 @@ export type EntityObjectType<T extends EntityConstructor> =
     : never;
 
 /**
- * Database abstraction object.
+ * Nymph Entity
  *
  * Provides a way to access, manipulate, and store data in Nymph.
  *
@@ -106,9 +106,9 @@ export type EntityObjectType<T extends EntityConstructor> =
  *
  * When an entity is loaded, it does not request its referenced entities from
  * Nymph. Instead, it creates instances without data called sleeping references.
- * When you first access an entity's data, if it is a sleeping reference, it
- * will fill its data from the DB. You can call clearCache() to turn all the
- * entities back into sleeping references.
+ * Sleeping references must be awoken with $wake to fill their data from the DB.
+ * You can call clearCache() to turn all the entities back into sleeping
+ * references.
  */
 export default class Entity<T extends {} = {}> implements EntityInterface {
   /**

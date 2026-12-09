@@ -124,8 +124,11 @@ export interface EntityInterface extends DataObjectInterface {
   /**
    * The entity's Globally Unique ID.
    *
-   * This is a 12 byte number represented as a lower case HEX string (24
-   * characters).
+   * This GUID is a random 12 byte number represented as a 24 character
+   * lowercase HEX string. The first two bytes are the same for all GUIDs
+   * generated during the same calendar week.
+   *
+   * If the GUID is null, it means the entity is not saved in the database.
    */
   guid: string | null;
   /**
@@ -138,6 +141,8 @@ export interface EntityInterface extends DataObjectInterface {
   mdate: number | null;
   /**
    * Array of the entity's tags.
+   *
+   * Tags are an easy way to organize entities.
    */
   tags: string[];
   /**
