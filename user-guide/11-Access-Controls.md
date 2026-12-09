@@ -176,7 +176,7 @@ If an entity is not new (it currently has a GUID), and a user attempts to modify
 - If they attempt to set user ownership of an unowned entity to any user other than themself, an error is thrown.
 - If they attempt to set group ownership of the entity to any group that isn't their primary group or one of their secondary groups, an error is thrown.
 
-These checks are more of a last resort, since if you hit them, you probably have some sort of security vulnerability in your code. Users should not be able to cause changes to an entity that would hit these checks.
+These checks are more of a last resort, since if you trip them, you probably have some sort of security vulnerability in your code. Users should not be able to cause changes to an entity that would trip these checks.
 
 ## Gatekeeper and Abilities
 
