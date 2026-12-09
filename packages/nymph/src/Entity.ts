@@ -166,17 +166,20 @@ export default class Entity<T extends {} = {}> implements EntityInterface {
    * can be considered a denylist, because these properties will not be set
    * with incoming JSON.
    *
-   * Clients CAN still determine what is in these properties, unless they are
-   * also listed in searchRestrictedData.
+   * Clients **CAN** still determine what is in these properties, unless they
+   * are also listed in searchRestrictedData.
    */
   protected $privateData: string[] = [];
   /**
-   * Whether this entity should publish changes to PubSub servers.
+   * Whether this entity class should publish changes to PubSub servers.
+   *
+   * If this is false, but clientEnabled is true, then PubSub subscriptions for
+   * this entity class can be requested, but will never be updated.
    */
   public static pubSubEnabled = true;
   /**
-   * Whether this entity should be accessible on the frontend through the API
-   * server.
+   * Whether this entity class should be accessible on the frontend through the
+   * API and PubSub servers.
    *
    * If this is false, any request from the client that attempts to use this
    * entity will fail.
@@ -184,8 +187,8 @@ export default class Entity<T extends {} = {}> implements EntityInterface {
   public static clientEnabled = true;
   /**
    * Properties that will not be searchable from the frontend. If the frontend
-   * includes any of these properties in any of their clauses, they will be
-   * filtered out before the search is executed.
+   * includes any of these properties in any of their clauses or the sort
+   * option, they will be filtered out before the search is executed.
    */
   public static searchRestrictedData: string[] = [];
   /**
@@ -205,16 +208,16 @@ export default class Entity<T extends {} = {}> implements EntityInterface {
    * - user
    * - group
    *
-   * You should modify these through client enabled methods or the $save method
-   * instead, for safety.
+   * If you need to let the client modify these, you should modify them through
+   * client enabled methods instead, for safety.
    */
   protected $protectedData: string[] = [];
   /**
    * If this is defined, then it lists the only properties that will be
-   * accepted from incoming JSON. Any other properties will be ignored.
+   * accepted from the client. Any other properties will be ignored.
    *
-   * If you use an allowlist, you don't need to use protectedData, since you
-   * can simply leave those entries out of allowlistData.
+   * If you use an allowlist, you don't need to use $protectedData, since you
+   * can simply leave those entries out of $allowlistData.
    */
   protected $allowlistData?: string[];
   /**
@@ -225,7 +228,10 @@ export default class Entity<T extends {} = {}> implements EntityInterface {
   protected $protectedTags: string[] = [];
   /**
    * If this is defined, then it lists the only tags that will be accepted from
-   * incoming JSON. Any other tags will be ignored.
+   * the client. Any other tags will be ignored.
+   *
+   * If you use an allowlist, you don't need to use $protectedTags, since you
+   * can simply leave those entries out of $allowlistTags.
    */
   protected $allowlistTags?: string[];
   /**

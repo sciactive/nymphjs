@@ -26,7 +26,11 @@ let superPosts = await nymph.getEntities(
 blogPost.$inArray(superPosts); // true
 ```
 
-Be cautious when saving an entity in another entity's property. If the referenced entity is newly created and does not have a GUID, Nymph might not be able to retrieve it later. Always save the referenced entity first, so any errors can be caught. (If you're in a transaction, this is less of a concern, because you can roll back the transaction, but it's still better to be cautious. Technically, as long as both entities are saved successfully, doing it the wrong way will work, because the referenced entity is given a guaranteed GUID when the parent entity is saved, but also don't rely on that.)
+Be cautious when saving an entity in another entity's property. If the referenced entity is newly created and does not have a GUID, Nymph might not be able to retrieve it later. Always save the referenced entity first, so any errors can be caught.
+
+If you're in a transaction, this is less of a concern, because you can roll back the transaction, but it's still better to be cautious. Technically, as long as both entities are saved successfully, doing it the wrong way will work, because the referenced entity is given a guaranteed GUID when the parent entity is saved, but also don't rely on that.
+
+If you're saving a circular reference (each entity is referenced by the other), the only safe way to do it is in a transaction.
 
 ```ts title="Saving a Referenced Entity the **Right** Way"
 let entity = await Entity.factory();
@@ -59,6 +63,6 @@ entity.foo.guid == null; // True
 console.log(entity.foo.bar); // Outputs undefined.
 ```
 
-**Caution:** Since the referenced entity's class name is stored in the reference on the parent entity, if you change the class name in an update, you need to reassign all referenced entities of that class and resave.
-
 When an entity is loaded, it does not request its referenced entities from Nymph. Instead, it creates instances without data called "sleeping references". You can use `$wake` on the entity or `$wakeAll` on the parent entity to get the entity's data from the DB. The `$wakeAll` method will awaken all sleeping references in the entity's data. You can call `$clearCache` in Node.js or `$refresh` in the client to turn all the entities back into sleeping references.
+
+**Caution:** Since the referenced entity's class name is stored in the reference on the parent entity, if you change the class name in an update, you need to reassign all referenced entities of that class and resave.
