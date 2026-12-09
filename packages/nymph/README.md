@@ -14,7 +14,7 @@ Nymph is an [ACID compliant](https://en.wikipedia.org/wiki/ACID) data layer. It 
 
 NymphQL features a Full-Text-Search engine, that works consistently across all of its database drivers, with a simple, intuitive syntax.
 
-Nymph uses the entity–attribute–value model and can use SQLite3, MySQL, or PostgreSQL as its database backend. Nymph works anywhere Node.js does, even with SQLite in an Electron app.
+Nymph uses the entity–attribute–value model to map the object graph into relational data without requiring strict schemas and can use SQLite3, MySQL, or PostgreSQL as its database backend. Nymph works anywhere Node.js does, from highly-available data center hosted apps to using SQLite in an Electron app.
 
 ## Installation
 
