@@ -9,7 +9,7 @@ Entities are accessible by default to the client through both the API server and
 
 Entities that are accessible can then control what properties and methods are accessible to the client in a few different ways with the following properties.
 
-## Data
+### Data
 
 - `searchRestrictedData` static property
 
@@ -44,7 +44,7 @@ Entities that are accessible can then control what properties and methods are ac
 
   If you use an allowlist, you don't need to use $protectedData, since you can simply leave those entries out of $allowlistData.
 
-## Tags
+### Tags
 
 - `$protectedTags` instance property
 
@@ -56,7 +56,7 @@ Entities that are accessible can then control what properties and methods are ac
 
   If you use an allowlist, you don't need to use $protectedTags, since you can simply leave those entries out of $allowlistTags.
 
-## Methods
+### Methods
 
 - `clientEnabledStaticMethods` static property
 
@@ -111,19 +111,19 @@ class MyEntity extends Entity<MyEntityData> {
 
     if (tilmeld.gatekeeper('givesecrets')) {
       // Secret givers can see the secret prop.
-      this.$privateData = [];
+      this.$privateData = this.$privateData.filter((prop) => prop !== 'secret');
       // And edit it.
-      this.$allowlistData = ['name', 'secret'];
+      this.$allowlistData.push('secret');
     }
 
     if (tilmeld.gatekeeper('projectmanager')) {
       // Project managers can archive the entity.
-      this.$allowlistTags = ['archive'];
+      this.$allowlistTags.push('archive');
     }
 
     if (this.guid != null && tilmeld.currentUser?.$is(this.user)) {
       // The owner of the entity can use the $submit method.
-      this.$clientEnabledMethods = ['$submit'];
+      this.$clientEnabledMethods.push('$submit');
     }
   }
 
