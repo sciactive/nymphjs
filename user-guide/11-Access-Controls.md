@@ -145,7 +145,7 @@ Sometimes you need to do something under a user's account (like migrate their da
 const myNymph = nymph.clone();
 const myTilmeld = enforceTilmeld(myNymph);
 
-const steve = await tilmeld.User.factoryUsername('steve');
+const steve = await myTilmeld.User.factoryUsername('steve');
 
 if (steve.guid == null) {
   throw new Error("Couldn't find Steve.");
