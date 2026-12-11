@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.2](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-12-11)
+
+### Bug Fixes
+
+- todos and typos ([3a1ca55](https://forge.sciactive.com/sciactive/nymphjs/commits/3a1ca556aa73ff1c8ffdaa4ad81df78535890b90))
+
 # [1.0.0-rc.1](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-beta.156...v1.0.0-rc.1) (2026-12-08)
 
 ### Features

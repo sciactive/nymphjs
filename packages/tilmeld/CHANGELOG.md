@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-rc.2](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-12-11)
+
+### Bug Fixes
+
+- add unsaved group as group owner to entities ([c75ca15](https://forge.sciactive.com/sciactive/nymphjs/commits/c75ca15c3fa8ed57c35dcab97dc88a7743be1a44))
+
 # [1.0.0-rc.1](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-beta.156...v1.0.0-rc.1) (2026-12-08)
 
 ### Features
