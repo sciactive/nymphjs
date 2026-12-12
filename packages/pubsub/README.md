@@ -108,6 +108,50 @@ const wsServer = new WebSocketServer({ server: listener });
 const pubsub = new PubSub(pubSubConfig, nymph, wsServer);
 ```
 
+Or you can mount PubSub to a specific path of an existing server. If you do this, make sure not to cluster the server, since PubSub is a stateful application.
+
+```ts
+import { WebSocketServer } from 'ws';
+import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { Nymph } from '@nymphjs/nymph';
+import { PubSub } from '@nymphjs/pubsub';
+
+const pubSubConfig = {
+  publishKey: 'shhhhh',
+  originIsAllowed: (origin) => {
+    // Your logic to determine allowed origins goes here.
+    return true;
+  },
+  entries: ['ws://yourappserver.tld/pubsub'],
+};
+
+// Set up Nymph.
+const nymph = new Nymph(
+  {},
+  new SQLite3Driver({
+    filename: ':memory:', // Put the correct driver/config here.
+  }),
+);
+// Don't forget to do this!
+PubSub.initPublisher(pubSubConfig, nymph);
+
+//
+// ... define your app's `server`, mount endpoints, etc ...
+//
+
+const wsServer = new WebSocketServer({ noServer: true });
+const pubsub = new PubSub(pubSubConfig, nymph, wsServer);
+
+server.on('upgrade', async (request, socket, head) => {
+  const { pathname } = new URL(request.url, 'wss://base.url');
+  if (pathname === '/pubsub') {
+    wsServer.handleUpgrade(request, socket, head, (ws) => {
+      wsServer.emit('connection', ws, request);
+    });
+  }
+});
+```
+
 ## Options
 
 See the [config declaration file](src/conf/index.ts).

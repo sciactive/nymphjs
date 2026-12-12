@@ -36,8 +36,8 @@
     Every entity has a user owner, a group owner, access control levels, and
     access control lists. The access control levels determine what the user
     owner can do, what the group owner can do, and what anyone else can do with
-    the entity. The access control lists can be used to give additional
-    permissions to users and groups outside of the user and group owner.
+    the entity. The access control lists can be used to give permissions to
+    other users and groups outside of the user and group owner.
   </p>
 
   <h3>Primary Groups</h3>
@@ -76,8 +76,11 @@
   <h3>Abilities</h3>
 
   <p>
-    Abilities can be granted to users and/or their groups. When you call
-    <code>$gatekeeper</code>, it will check for the given ability.
+    Abilities are a flexible way to manage broader-level permissions. Abilities
+    can be granted to users and/or their groups. When you call
+    <code>$gatekeeper</code>, it will check for the given ability. You can use
+    this to gate basically anything. Tilmeld itself uses it to gate who can
+    administer the system, modify other users, manage domains, and create UIDs.
   </p>
 
   <h3>Generated Primary Groups</h3>
