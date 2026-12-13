@@ -4,7 +4,7 @@
 
 Application Data and Access Framework - https://nymph.io/
 
-The MySQL driver lets you configure Nymph to query and save data to a MySQL database.
+The MySQL driver lets you configure Nymph to use a MySQL database.
 
 ## Installation
 
@@ -18,7 +18,7 @@ Supply an instance of this driver with its configuration to Nymph's constructor.
 
 ```ts
 import { Nymph } from '@nymphjs/nymph';
-import MySQLDriver from '@nymphjs/driver-mysql';
+import { MySQLDriver } from '@nymphjs/driver-mysql';
 
 const mysqlConfig = {
   host: 'your_db_host',

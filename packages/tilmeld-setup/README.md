@@ -22,7 +22,7 @@ For this example, I'll use the SQLite3 driver with an in-memory database.
 
 ```ts
 import express from 'express';
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import { Nymph } from '@nymphjs/nymph';
 import { Tilmeld } from '@nymphjs/tilmeld';
 import createServer from '@nymphjs/server';

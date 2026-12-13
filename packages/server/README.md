@@ -19,11 +19,11 @@ You need to install Express, Nymph, and a Nymph driver, then you can use the API
 ```ts
 import express from 'express';
 import { Nymph } from '@nymphjs/nymph';
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import createServer from '@nymphjs/server';
 
 // Import all the entities you will be using on the server.
-import MyEntityClass from './entities/MyEntity';
+import { MyEntity as MyEntityClass } from './entities/MyEntity.js';
 
 // Configure Nymph.
 const nymph = new Nymph(
@@ -53,7 +53,7 @@ Now you can configure your **client**, using your server's address (and the opti
 ```ts
 import { Nymph } from '@nymphjs/client';
 
-import MyEntityClass from './entities/MyEntityClient';
+import { MyEntity as MyEntityClass } from './entities/MyEntityClient.js';
 
 const nymph = new Nymph({
   // You should configure your Express server to
@@ -63,18 +63,22 @@ const nymph = new Nymph({
 const MyEntity = nymph.addEntityClass(MyEntityClass);
 ```
 
+Learn how to protect your server, check out the user guide:
+
+https://nymph.io/user-guide/client-server-security/
+
 The API server will authenticate for you using the Tilmeld auth cookie and XSRF token, but if you need to, you can authenticate in some other way (like OAuth2), and place the user in `response.locals.user`.
 
 ```ts
 import express from 'express';
 import { Nymph } from '@nymphjs/nymph';
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import { Tilmeld } from '@nymphjs/tilmeld';
 import createServer from '@nymphjs/server';
 import setup from '@nymphjs/tilmeld-setup';
 
 // Import all the entities you will be using on the server.
-import MyEntityClass from './entities/MyEntity';
+import { MyEntity as MyEntityClass } from './entities/MyEntity.js';
 
 // Consfigure Tilmeld.
 const tilmeld = new Tilmeld({

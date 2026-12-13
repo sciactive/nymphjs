@@ -9,9 +9,7 @@ You can use the `subscribeEntities` method on PubSub to subscribe to a query. It
 ```ts
 let smiths: User[] = [];
 pubsub.subscribeEntities(
-  {
-    class: User,
-  },
+  { class: User },
   {
     type: '&',
     like: ['name', '% Smith'],
@@ -37,9 +35,7 @@ You can also receive a count of how many subscribers there are to that query (if
 ```ts
 let smiths: User[] = [];
 pubsub.subscribeEntities(
-  {
-    class: User,
-  },
+  { class: User },
   {
     type: '&',
     like: ['name', '% Smith'],
@@ -64,9 +60,7 @@ To unsubscribe from the query, use the `unsubscribe` method on the `PubSubSubscr
 ```ts
 let smiths: User[] = [];
 let subscription = pubsub.subscribeEntities(
-  {
-    class: User,
-  },
+  { class: User },
   {
     type: '&',
     like: ['name', '% Smith'],

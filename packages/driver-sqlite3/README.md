@@ -4,7 +4,9 @@
 
 Application Data and Access Framework - https://nymph.io/
 
-The SQLite3 driver lets you configure Nymph to query and save data to a SQLite3 database. This includes an in memory SQLite3 database.
+The SQLite3 driver lets you configure Nymph to use a SQLite3 database. This includes an in memory SQLite3 database.
+
+You can even use this driver to build a desktop app (like with Electron) that uses Nymph. Essentially anywhere Node.js can run, since it uses Node.js' built-in SQLite module.
 
 ## Installation
 
@@ -18,7 +20,7 @@ Supply an instance of this driver with its configuration to Nymph's constructor.
 
 ```ts
 import { Nymph } from '@nymphjs/nymph';
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 
 const sqliteConfig = {
   filename: __dirname + '/mydatabase.db',

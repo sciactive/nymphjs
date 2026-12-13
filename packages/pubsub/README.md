@@ -14,10 +14,14 @@ npm install --save @nymphjs/pubsub
 
 ## Usage
 
-Any Nymph instance will only publish changes if you initialize PubSub publisher before Nymph is used! This step is **absolutely required** to have a working PubSub system.
+### Init Publisher on Nymph
+
+Any Nymph instance will only publish changes if you initialize the PubSub publisher before Nymph is used! This step is **absolutely required** to have a working PubSub system.
+
+Do this on your API server, your cron service, your management scripts, etc. Anywhere where you use Nymph to make changes.
 
 ```ts
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import { Nymph } from '@nymphjs/nymph';
 import { PubSub } from '@nymphjs/pubsub';
 
@@ -32,13 +36,22 @@ const nymph = new Nymph(
     filename: ':memory:', // Put the correct driver/config here.
   }),
 );
+
+// Initialize the pubisher! This is what makes Nymph tell PubSub what has
+// changed.
 PubSub.initPublisher(pubSubConfig, nymph);
 ```
 
-Now, on your PubSub server, you can use the createServer function to create a new PubSub server using HTTP (without TLS). If you want, this can be done on the same server you use as an API server, with a different port.
+Learn how to subscribe to queries and entities, check out the user guide:
+
+https://nymph.io/user-guide/subscribing-to-queries/
+
+### Default Use: Plain HTTP
+
+Now, on your PubSub server, you can use the createServer function to create a new PubSub server. If you want, this can be done on the same server you use as an API server, with a different port.
 
 ```ts
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import { Nymph } from '@nymphjs/nymph';
 import createServer, { PubSub } from '@nymphjs/pubsub';
 
@@ -63,12 +76,14 @@ PubSub.initPublisher(pubSubConfig, nymph);
 const pubsub = createServer(8080, pubSubConfig, nymph);
 ```
 
+### Advanced Use: HTTPS, Etc
+
 If you need to provide custom handling in your server (like TLS), you can use the PubSub class directly and provide it a WebSocket server instance.
 
 ```ts
 import http from 'node:http';
 import { WebSocketServer } from 'ws';
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import { Nymph } from '@nymphjs/nymph';
 import { PubSub } from '@nymphjs/pubsub';
 
@@ -108,11 +123,13 @@ const wsServer = new WebSocketServer({ server: listener });
 const pubsub = new PubSub(pubSubConfig, nymph, wsServer);
 ```
 
-Or you can mount PubSub to a specific path of an existing server. If you do this, make sure not to cluster the server, since PubSub is a stateful application.
+### Advanced Use: Existing Server
+
+You can mount PubSub to a specific path of an existing server by listening for the "upgrade" event. If you do this, **make sure not to cluster the server**, since PubSub is a stateful application.
 
 ```ts
 import { WebSocketServer } from 'ws';
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import { Nymph } from '@nymphjs/nymph';
 import { PubSub } from '@nymphjs/pubsub';
 
@@ -132,7 +149,7 @@ const nymph = new Nymph(
     filename: ':memory:', // Put the correct driver/config here.
   }),
 );
-// Don't forget to do this!
+// Don't forget to do this; even here!
 PubSub.initPublisher(pubSubConfig, nymph);
 
 //

@@ -16,6 +16,10 @@ NymphQL features a Full-Text-Search engine, that works consistently across all o
 
 Nymph uses the entity–attribute–value model to map the object graph into relational data without requiring strict schemas and can use SQLite3, MySQL, or PostgreSQL as its database backend. Nymph works anywhere Node.js does, from highly-available data center hosted apps to using SQLite in an Electron app.
 
+Learn more about how to use Nymph, check out the user guide:
+
+https://nymph.io/user-guide/introduction/
+
 ## Installation
 
 ```sh
@@ -30,11 +34,11 @@ To use Nymph, you need a database driver. Nymph.js provides a [MySQL driver](../
 
 Here's an overview:
 
-```ts
+```ts title="main.ts"
 // main.ts
 import { Nymph } from '@nymphjs/nymph';
-import MySQLDriver from '@nymphjs/driver-mysql';
-import TodoClass from './Todo';
+import { MySQLDriver } from '@nymphjs/driver-mysql';
+import { Todo as TodoClass } from './Todo.js';
 
 const mysqlConfig = {
   host: 'your_db_host',
@@ -52,10 +56,16 @@ const Todo = nymph.addEntityClass(TodoClass);
 // and Nymph's query methods like `getEntities` to retrieve them.
 
 async function run() {
-  const myEntity = await Todo.factory();
+  // Entities are "just" objects. Use them like you normally would.
+  // Learn more about create entities, check out the user guide:
+  // https://nymph.io/user-guide/creating-entities/
+  const myEntity = new Todo();
   myEntity.text = 'Get it done!';
   await myEntity.$save();
 
+  // Select parts of the object graph using NymphQL.
+  // Learn how to query entities, check out the user guide:
+  // https://nymph.io/user-guide/entity-querying/
   const otherPendingTodos = await nymph.getEntities(
     { class: Todo },
     {
@@ -65,6 +75,8 @@ async function run() {
     },
   );
 
+  // Learn what you can do with entities, check out the user guide:
+  // https://nymph.io/user-guide/entity-class/
   const total = otherPendingTodos.length;
   const single = total === 1;
   console.log(
@@ -75,9 +87,16 @@ async function run() {
 }
 ```
 
-```ts
+```ts title="Todo.ts"
 // Todo.ts
 import { Entity } from '@nymphjs/nymph';
+
+// This is a very simple implementation without any schema validation. In
+// production, you would probably use something like Valibot to enforce a
+// schema.
+
+// Learn more features of the Entity class, check out the user guide:
+// https://nymph.io/user-guide/defining-entities/
 
 export interface TodoData {
   text: string;

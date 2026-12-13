@@ -4,7 +4,7 @@
 
 Application Data and Access Framework - https://nymph.io/
 
-The PostgreSQL driver lets you configure Nymph to query and save data to a Postgres database.
+The PostgreSQL driver lets you configure Nymph to use a Postgres database.
 
 ## Installation
 
@@ -18,7 +18,7 @@ Supply an instance of this driver with its configuration to Nymph's constructor.
 
 ```ts
 import { Nymph } from '@nymphjs/nymph';
-import PostgreSQLDriver from '@nymphjs/driver-postgresql';
+import { PostgreSQLDriver } from '@nymphjs/driver-postgresql';
 
 const postgresqlConfig = {
   host: 'your_db_host',

@@ -1,5 +1,5 @@
 import express from 'express';
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import { Nymph as NymphServer } from '@nymphjs/nymph';
 import type { PubSubSubscription, PubSubUpdate } from '@nymphjs/client';
 import { Nymph, PubSub } from '@nymphjs/client';

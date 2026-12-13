@@ -19,7 +19,7 @@ When you initialize Nymph, provide it with an instance of the Tilmeld class from
 Here's an overview.
 
 ```ts
-import SQLite3Driver from '@nymphjs/driver-sqlite3';
+import { SQLite3Driver } from '@nymphjs/driver-sqlite3';
 import { Tilmeld } from '@nymphjs/tilmeld';
 import { Nymph } from '@nymphjs/nymph';
 
@@ -46,6 +46,10 @@ const nymph = new Nymph(
 // These are the classes specific to this instance of Tilmeld.
 const { User, Group } = tilmeld;
 ```
+
+Learn how to protect entities with access controls, check out the user guide:
+
+https://nymph.io/user-guide/access-controls/
 
 ## Options
 

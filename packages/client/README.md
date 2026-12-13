@@ -14,7 +14,7 @@ For Tilmeld user authentication, be sure to load the [Tilmeld Client](../tilmeld
 npm install --save @nymphjs/client
 ```
 
-This package is the Nymph client for browsers and Node.js, but requires at least Node.js 22 to be used in Node. You can find ES modules in `dist`, or TS source in `src`.
+This client works in both the browser and Node.js, but requires at least Node.js 22 to be used in Node. You can find ES modules in `dist`, or TS source in `src`.
 
 ## Usage
 
@@ -22,7 +22,7 @@ Here's an overview:
 
 ```ts
 import { Nymph, PubSub } from '@nymphjs/client';
-import TodoClass from './Todo.js';
+import { Todo as TodoClass } from './Todo.js';
 
 const nymphOptions = {
   apiUrl: 'https://yournymphapiserver/path/to/your/endpoint',
@@ -38,8 +38,16 @@ myTodo.name = 'This is a new todo!';
 myTodo.done = false;
 await myTodo.$save();
 
+// Learn how to query entities, check out the user guide:
+// https://nymph.io/user-guide/entity-querying/
 let allMyTodos = await nymph.getEntities({ class: Todo });
 
+// Learn how to subscribe to entities and queries, check out the user guide:
+// https://nymph.io/user-guide/subscribing-to-queries/
+
+// Here's some quick examples:
+
+// Subscribing to an entity.
 let subscription = pubsub.subscribeWith(myTodo, () => {
   // When this is called, the entity will already contain new data from the
   // publish event. If the entity is deleted, the GUID will be set to null.
@@ -57,9 +65,7 @@ let subscription = pubsub.subscribeWith(myTodo, () => {
 let todos = [];
 let userCount = 0;
 let subscription = pubsub.subscribeEntities(
-  {
-    class: Todo,
-  },
+  { class: Todo },
   {
     type: '&',
     '!tag': 'archived',
