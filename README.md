@@ -29,7 +29,7 @@ Nymph.js is the framework that powers the [Port87](https://port87.com) email ser
 
 # Features
 
-Write simple JSON search queries, with automatic access control built right in, and get updated on the client automatically with any changes. You work with the data the same way on both the server and the client.
+Write search queries in code, with automatic access control built right in, and get updated on the client automatically with any changes. You work with the data the same way on both the server and the client.
 
 - Secure
 
