@@ -2,7 +2,10 @@
 
 To create a new type of data object in Nymph, you extend the `Entity` class. This is equivalent to creating a new table in a relational database. If you are going to use the class on the client side, you also need to create a corresponding client class. Below are two examples, one for Node.js, and one for the client. A more in depth explanation follows the examples.
 
-```ts title="Extending Entity in Node.js"
+## Extending Entity in Node.js
+
+```ts title="Todo.ts"
+// Todo.ts
 import {
   Entity,
   EntityUniqueConstraintError,
@@ -111,7 +114,9 @@ export class Todo extends Entity<TodoData> {
     }
   }
 }
+```
 
+```ts title="Using it in Node.js"
 // Elsewhere, after initializing Nymph.
 import { Todo as TodoClass } from './Todo.js';
 // It is important to use the Todo class returned by addEntityClass (or
@@ -119,7 +124,10 @@ import { Todo as TodoClass } from './Todo.js';
 const Todo = nymph.addEntityClass(TodoClass);
 ```
 
-```ts title="Extending Entity in the Client"
+## Extending Entity in the Client
+
+```ts title="Todo.ts"
+// Todo.ts
 import { Entity } from '@nymphjs/client';
 
 export interface TodoData {
@@ -150,13 +158,17 @@ export class Todo extends Entity<TodoData> {
     return await this.$serverCall('$archive', [], { pullState: true });
   }
 }
+```
 
+```ts title="Using it in the Client"
 // Elsewhere, after initializing Nymph.
 import { Todo as TodoClass } from './Todo.js';
 // It is important to use the Todo class returned by addEntityClass (or
 // getEntityClass) because it has a reference to the instance of Nymph.
 const Todo = nymph.addEntityClass(TodoClass);
 ```
+
+## Details
 
 In both cases, defaults are set in the constructor (the `done` property is set to false and the `name` property is set to an empty string). In the client, after you do this, you can mark the entity as clean using `$markClean` to prevent `$isDirty` from returning true on brand new entities with default data.
 

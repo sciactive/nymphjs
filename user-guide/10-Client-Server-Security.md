@@ -5,7 +5,7 @@ Nymph provides a robust security model to allow entities to be safely and easily
 Entities are accessible by default to the client through both the API server and the PubSub server. You can control this with the following static properties on your entity classes:
 
 - `clientEnabled` - Whether the entity class should be accessible on the frontend through the API and PubSub servers. If this is false, any request from the client that attempts to use the class will fail.
-- `pubSubEnabled` - Whether this entity class should publish changes to PubSub servers. If this is false, but clientEnabled is true, then PubSub subscriptions for this entity class can be requested, but will never be updated.
+- `pubSubEnabled` - Whether this entity class should publish changes to PubSub servers. If this is false, but `clientEnabled` is true, then PubSub subscriptions for this entity class can be requested, but will never be updated.
 
 Entities that are accessible can then control what properties and methods are accessible to the client in a few different ways with the following properties.
 
@@ -17,24 +17,24 @@ Entities that are accessible can then control what properties and methods are ac
 
 - `$privateData` instance property
 
-  Properties that will not be serialized into JSON with toJSON(). This can be considered a denylist, because these properties will not be set with incoming JSON.
+  Properties that will not be serialized into JSON with `toJSON()`. This can be considered a denylist, because these properties will not be set with incoming JSON.
 
-  Clients **CAN** still determine what is in these properties, unless they are also listed in searchRestrictedData.
+  Clients **CAN** still determine what is in these properties, unless they are also listed in `searchRestrictedData`.
 
 - `$protectedData` instance property
 
-  Properties that can only be modified by server side code. They will still be visible on the frontend, unlike $privateData, but any changes to them that come from the frontend will be ignored.
+  Properties that can only be modified by server side code. They will still be visible on the frontend, unlike `$privateData`, but any changes to them that come from the frontend will be ignored.
 
   In addition to what's listed here, all of the access control properties will be included when Tilmeld is being used. These are:
 
-  - acUser
-  - acGroup
-  - acOther
-  - acRead
-  - acWrite
-  - acFull
-  - user
-  - group
+  - `acUser`
+  - `acGroup`
+  - `acOther`
+  - `acRead`
+  - `acWrite`
+  - `acFull`
+  - `user`
+  - `group`
 
   If you need to let the client modify these, you should modify them through client enabled methods instead, for safety.
 
@@ -42,7 +42,7 @@ Entities that are accessible can then control what properties and methods are ac
 
   If this is defined, then it lists the only properties that will be accepted from the client. Any other properties will be ignored.
 
-  If you use an allowlist, you don't need to use $protectedData, since you can simply leave those entries out of $allowlistData.
+  If you use an allowlist, you don't need to use `$protectedData`, since you can simply leave those entries out of `$allowlistData`.
 
 ### Tags
 
@@ -54,17 +54,17 @@ Entities that are accessible can then control what properties and methods are ac
 
   If this is defined, then it lists the only tags that will be accepted from the client. Any other tags will be ignored.
 
-  If you use an allowlist, you don't need to use $protectedTags, since you can simply leave those entries out of $allowlistTags.
+  If you use an allowlist, you don't need to use `$protectedTags`, since you can simply leave those entries out of `$allowlistTags`.
 
 ### Methods
 
 - `clientEnabledStaticMethods` static property
 
-  The names of static methods allowed to be called by the frontend with serverCallStatic.
+  The names of static methods allowed to be called by the frontend with `serverCallStatic`.
 
 - `$clientEnabledMethods` instance property
 
-  The names of methods allowed to be called by the frontend with serverCall.
+  The names of methods allowed to be called by the frontend with `serverCall`.
 
 ## In Practice
 
