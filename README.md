@@ -6,24 +6,24 @@ https://nymph.io/
 
 Nymph.js is
 
-- An Object Graph Persistence Layer (Nymph)
-  - on MySQL
-  - PostgreSQL
-  - or SQLite3
-  - with an HTTP API Server
-  - a PubSub Server
-  - and a front end client library
-- An Identity Management System (Tilmeld)
-  - with granular access controls
-  - ability based permissions
-  - two factor authentication
-  - and LDAP integration
-- A Querying System (NymphQL)
-  - with a powerful, programmatic query language
-  - atomic, nested transactions
-  - and full text search
-  - that can be used from the browser
-  - with a client-safe query parser
+- An _Object Graph_ Persistence Layer (Nymph)
+  - on **MySQL**
+  - **PostgreSQL**
+  - or **SQLite3**
+  - with an **API** Server
+  - a **PubSub** Server
+  - and a **front end client library**
+- An _Identity_ Management System (Tilmeld)
+  - with granular **access controls**
+  - ability based **permissions**
+  - two factor **authentication**
+  - and **LDAP** integration
+- A _Querying_ System (NymphQL)
+  - with a powerful, programmatic **query language**
+  - atomic, nested **transactions**
+  - and **full text** search
+  - that can be used **from the browser**
+  - with a client-safe **query parser**
 
 Nymph.js is the framework that powers the [Port87](https://port87.com) email service. It also powers [Nephele](https://forge.sciactive.com/sciactive/nephele)'s deduplication adapter.
 
@@ -55,13 +55,103 @@ Write simple JSON search queries, with automatic access control built right in, 
 
   Nymph.js is licensed under the Apache License 2.0. It's what you need to build the data layer in your app, and can never be taken away from you.
 
+# The Object Graph
+
+Data in Nymph.js applications are stored in objects called _entities_. Entities can contain any data representable in JSON _and_ other entities. _Connecting entities_ by storing them inside the data of other entities creates the **object graph**. Nymph is the application **layer** that **persists** this object graph to the underlying database.
+
+The object graph for a team's task manager app might look something like this:
+
+```mermaid
+flowchart TB
+    subgraph projectGraph["Project"]
+      Project1@{ shape: rect, label: "<b>Project Entity #1</b><br />name: 'Website Redesign'<br />status: 'active'<br />tags: ['q4']" }
+    end
+
+    subgraph taskGraph["Task"]
+      Task1@{ shape: rect, label: "<b>Task Entity #1</b><br />title: 'Wireframe home'<br />done: true" }
+      Task2@{ shape: rect, label: "<b>Task Entity #2</b><br />title: 'Build API'<br />done: false" }
+      Task3@{ shape: rect, label: "<b>Task Entity #3</b><br />title: 'QA & launch'<br />done: false" }
+    end
+
+    projectGraph ~~~ taskGraph
+
+    subgraph attachGraph["Attachment"]
+      Attach1@{ shape: rect, label: "<b>Attachment Entity #1</b><br />file: 'home-wireframe.fig'<br />sizeKB: 420<br />s3Key: '...'" }
+      Attach2@{ shape: rect, label: "<b>Attachment Entity #2</b><br />file: 'api-contract.docx'<br />sizeKB: 1307<br />s3Key: '...'" }
+    end
+
+    taskGraph ~~~ attachGraph
+
+    subgraph commentGraph["Comment"]
+      Comment1@{ shape: rect, label: "<b>Comment Entity #1</b><br />text: 'Looks great!'" }
+      Comment2@{ shape: rect, label: "<b>Comment Entity #2</b><br />text: 'API Contract is ready, Matt.'" }
+      Comment3@{ shape: rect, label: "<b>Comment Entity #3</b><br />text: 'Thanks, Ryan.'" }
+      Comment2 ~~~ Comment3
+    end
+
+    attachGraph ~~~ commentGraph
+
+    subgraph userGraph["User"]
+      UserRyan@{ shape: rect, label: "<b>User Entity</b><br />username: 'ryan'<br />role: 'project-lead'" }
+      UserJenna@{ shape: rect, label: "<b>User Entity</b><br />username: 'jenna'<br />role: 'designer'" }
+      UserMatt@{ shape: rect, label: "<b>User Entity</b><br />username: 'matt'<br />role: 'backend'" }
+    end
+
+    commentGraph ~~~ userGraph
+
+    tasksSplit@{ shape: fork }
+
+    Project1 -->|"lead: ryan"| UserRyan
+
+    Project1 -->|"tasks: [task1, task2, task3]"| tasksSplit
+    tasksSplit --> Task1
+    tasksSplit --> Task3
+    tasksSplit --> Task2
+
+    Task1 -->|"attachments: [attach1]"| Attach1
+    Task2 -->|"attachments: [attach2]"| Attach2
+
+    Comment1 -->|"commenter: ryan"| UserRyan
+    Comment2 -->|"commenter: ryan"| UserRyan
+    Comment3 -->|"commenter: matt"| UserMatt
+
+    Comment1 -->|"target: attach1"| Attach1
+    Comment2 -->|"target: task2"| Task2
+    Comment3 -->|"target: comment2"| Comment2
+
+    Task1 -->|"assignee: jenna"| UserJenna
+    Task3 -->|"assignee: jenna"| UserJenna
+    Task2 -->|"assignee: matt"| UserMatt
+
+    Attach1 -->|"uploader: jenna"| UserJenna
+    Attach2 -->|"uploader: ryan"| UserRyan
+```
+
+Nymph is [ACID compliant](https://en.wikipedia.org/wiki/ACID). It supports nested, atomic transactions, ensuring database consistency.
+
+**NymphQL** is the query language that Nymph.js applications use to select entities from the object graph. With NymphQL, nearly any application that could use a relational database to store its data could just as easily use an object graph.
+
+NymphQL features a **Full-Text-Search engine**, that works consistently across all of its database drivers, with a simple, intuitive syntax.
+
+Nymph uses the entity-attribute-value model to map the object graph into relational data without requiring strict schemas and can use SQLite3, MySQL, or PostgreSQL as its database backend. Nymph works anywhere Node.js does, from highly-available data center hosted apps to using SQLite in an Electron app.
+
+# Framework Agnostic
+
+## Integrate with React, Svelte, Angular, Vue, and more.
+
+Querying on the server _and_ client makes it perfect for building complex apps with any frontend framework. The HTTP API server integrates anywhere in your app, because it's simply an Express middleware.
+
+The PubSub server makes synchronizing your client with changes on the server fast and reliable. With a reactive framework on the frontend, your UI updates immediately.
+
 # Getting Started
 
 You can start using Nymph.js with just the `@nymphjs/nymph` package and one of the drivers, `@nymphjs/driver-mysql`, `@nymphjs/driver-postgresql`, or `@nymphjs/driver-sqlite3`. Check out the [readme for the Nymph package](packages/nymph/README.md).
 
 You can also set up an [API Server](packages/server/README.md) to use Nymph on the client, a [PubSub Server](packages/pubsub/README.md) to receive updates for queries, and an [identity management system](packages/tilmeld/README.md) to provide user registration and access controls.
 
-Check out the user guide, available both [here](user-guide/01-Introduction.md) and [online](https://nymph.io/user-guide/introduction), for information about how to use Nymph.js.
+## User Guide
+
+Check out the user guide, available both [here](user-guide/README.md) and [online](https://nymph.io/user-guide/introduction), for information about how to use Nymph.js.
 
 # Nymph.js Packages
 
@@ -125,7 +215,13 @@ Check out the user guide, available both [here](user-guide/01-Introduction.md) a
 
   The GUID and unique code generators are used to generate new GUIDs for entities and various random unique strings.
 
-# Human Authorship
+# Made by People
+
+Nymph was [started in 2009](https://github.com/sciactive/pines-components/blob/144ce877e1ec9af7fa34c8eb8b11aeb7ae0efb5e/com_entity/common.php) as part of a framework called [Pines](https://sourceforge.net/projects/pines/). In 2012, it was spun off into its own project, and in 2021, it was migrated to Node.js and renamed Nymph.js. As part of Pines, it powered TECHsmart's entire ERP system for over a decade.
+
+Nymph.js now powers the [Port87](https://port87.com/) email service, and is maintained by SciActive Inc.
+
+Nymph.js adheres to the [SciActive Human Contribution Policy](https://sciactive.com/human-contribution-policy/version-2-ne/).
 
 [![Seal of Human Authorship](https://sciactive.com/wp-content/uploads/2026/03/Seal-of-Human-Authorship-300.png)](https://sciactive.com/human-contribution-policy/)
 
