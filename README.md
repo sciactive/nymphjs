@@ -31,10 +31,6 @@ Nymph.js is the framework that powers the [Port87](https://port87.com) email ser
 
 Write simple JSON search queries, with automatic access control built right in, and get updated on the client automatically with any changes. You work with the data the same way on both the server and the client.
 
-- Fast
-
-  Nymph.js is blazing fast. Not just in processing, but Nymph.js can be used for rapid prototyping.
-
 - Secure
 
   Nymph.js provides an optional user and group manager called Tilmeld that secures your app based on granular permission controls.
@@ -45,15 +41,11 @@ Write simple JSON search queries, with automatic access control built right in, 
 
 - Consistent
 
-  Nymph.js supports atomic, nested transactions to ensure data integrity. Nothing is actually written to the database until the top level transaction is committed.
+  Nymph.js supports atomic, nested transactions to ensure data integrity. Either the whole transaction is written to the database, or none of it is.
 
-- Powerful
+- Modular
 
-  Nymph.js provides a robust query language with a full text search engine to provide fast results when searching through millions of entities.
-
-- Open Source
-
-  Nymph.js is licensed under the Apache License 2.0. It's what you need to build the data layer in your app, and can never be taken away from you.
+  Nymph.js comes with as little or as much as you need. Whether you just want the object graph layer, or you want a whole setup with the API/PubSub servers, access controls, and client.
 
 # The Object Graph
 
@@ -127,11 +119,11 @@ flowchart TB
     Attach2 -->|"uploader: ryan"| UserRyan
 ```
 
-Nymph is [ACID compliant](https://en.wikipedia.org/wiki/ACID). It supports nested, atomic transactions, ensuring database consistency.
-
 **NymphQL** is the query language that Nymph.js applications use to select entities from the object graph. With NymphQL, nearly any application that could use a relational database to store its data could just as easily use an object graph.
 
 NymphQL features a **Full-Text-Search engine**, that works consistently across all of its database drivers, with a simple, intuitive syntax.
+
+Nymph is [ACID compliant](https://en.wikipedia.org/wiki/ACID). It supports nested, atomic transactions, ensuring your object graph stays consistent.
 
 Nymph uses the entity-attribute-value model to map the object graph into relational data without requiring strict schemas and can use SQLite3, MySQL, or PostgreSQL as its database backend. Nymph works anywhere Node.js does, from highly-available data center hosted apps to using SQLite in an Electron app.
 
