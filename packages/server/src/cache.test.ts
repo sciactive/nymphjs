@@ -27,7 +27,7 @@ const nymph = new Nymph({
 });
 const Employee = nymph.addEntityClass(EmployeeClass);
 
-describe('Nymph API Server and Client with Client Weak Ref Cache', () => {
+describe('API Server and Client with Client Weak Ref Cache', () => {
   async function createJane() {
     const jane = await Employee.factory();
     jane.name = 'Jane Doe';

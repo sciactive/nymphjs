@@ -7,10 +7,11 @@ export default {
       'You must provide a "originIsAllowed" function to PubSub config to determine if client origin is allowed.',
     );
   },
-  entries: ['ws://127.0.0.1:8080/'],
-  relays: [
-    //'ws://127.0.0.1:8080/',
-  ],
+  entries: [],
+  relays: [],
+  redisUrl: null,
+  redisUsername: null,
+  redisPassword: null,
   broadcastCounts: false,
   logger: (type: 'info' | 'log' | 'error', ...args: any[]) =>
     console[type](...args),

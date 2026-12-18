@@ -15,6 +15,7 @@ import {
 } from '@nymphjs/nymph';
 import jwt from 'jsonwebtoken';
 import { WebSocket, type WebSocketServer } from 'ws';
+import { createClient, type RedisClientType } from 'redis';
 import { difference } from 'lodash-es';
 
 import { Config, ConfigDefaults as defaults } from './conf/index.js';
@@ -77,7 +78,25 @@ export default class PubSub {
     nymph: Nymph;
     payload: string;
     config: Config;
+    channels: string[];
   }[] = [];
+
+  /**
+   * An optional Redis connection.
+   */
+  public redis?: RedisClientType<{}, {}, {}, 3, {}>;
+
+  /**
+   * Keeps track of Redis subscriptions.
+   */
+  private redisSubscriptions: {
+    [k: string]: (msg: string, channel: string) => unknown;
+  } = {};
+
+  /**
+   * Resolved when Redis is ready (or already resolved without Redis).
+   */
+  private readyForSubscriptions = Promise.resolve();
 
   public static initPublisher(config: Partial<Config>, nymph: Nymph) {
     const configWithDefaults: Config = { ...defaults, ...config };
@@ -114,6 +133,7 @@ export default class PubSub {
             nymph: curNymph,
             payload,
             config: configWithDefaults,
+            channels: [`entity:${etype}`],
           });
           await this.publishTransactionPublishes(curNymph);
         });
@@ -150,6 +170,7 @@ export default class PubSub {
             nymph: curNymph,
             payload,
             config: configWithDefaults,
+            channels: [`entity:${etype}`],
           });
           await this.publishTransactionPublishes(curNymph);
         });
@@ -188,6 +209,7 @@ export default class PubSub {
                 nymph: curNymph,
                 payload,
                 config: configWithDefaults,
+                channels: [`entity:${etype}`],
               });
               await this.publishTransactionPublishes(curNymph);
             },
@@ -221,6 +243,7 @@ export default class PubSub {
             nymph: curNymph,
             payload,
             config: configWithDefaults,
+            channels: [`uid:${name}`],
           });
           await this.publishTransactionPublishes(curNymph);
         });
@@ -249,6 +272,7 @@ export default class PubSub {
             nymph: curNymph,
             payload,
             config: configWithDefaults,
+            channels: [`uid:${name}`],
           });
           await this.publishTransactionPublishes(curNymph);
         });
@@ -277,6 +301,7 @@ export default class PubSub {
             nymph: curNymph,
             payload,
             config: configWithDefaults,
+            channels: [`uid:${oldName}`, `uid:${newName}`],
           });
           await this.publishTransactionPublishes(curNymph);
         });
@@ -304,6 +329,7 @@ export default class PubSub {
             nymph: curNymph,
             payload,
             config: configWithDefaults,
+            channels: [`uid:${name}`],
           });
           await this.publishTransactionPublishes(curNymph);
         });
@@ -336,7 +362,10 @@ export default class PubSub {
     };
   }
 
-  private static publish(message: string, config: Config) {
+  private static publish(
+    publishes: { message: string; channels: string[] }[],
+    config: Config,
+  ) {
     for (let host of config.entries ?? []) {
       const client = new WebSocket(host, {
         protocol: 'nymph',
@@ -352,7 +381,7 @@ export default class PubSub {
         }
       });
 
-      client.on('open', () => {
+      client.on('open', async () => {
         client.on('error', (error) => {
           if (config.logger) {
             config.logger(
@@ -363,18 +392,64 @@ export default class PubSub {
           }
         });
 
-        client.send(message, (err) => {
-          if (err && config.logger) {
+        for (let publish of publishes) {
+          await new Promise<void>((resolve, reject) =>
+            client.send(publish.message, (err) => {
+              if (err) {
+                if (config.logger) {
+                  config.logger(
+                    'error',
+                    new Date().toISOString(),
+                    `Publish send error. (${err.toString()}, ${host})`,
+                  );
+                }
+                reject(err);
+              }
+
+              resolve();
+            }),
+          );
+        }
+
+        client.close();
+      });
+    }
+
+    if (config.redisUrl) {
+      const { redisUrl, redisUsername, redisPassword } = config;
+      const client = createClient({
+        url: redisUrl,
+        username: redisUsername ?? undefined,
+        password: redisPassword ?? undefined,
+      });
+      client.on('error', (err) => {
+        if (config.logger) {
+          config.logger(
+            'error',
+            new Date().toISOString(),
+            `Redis client error. (${err})`,
+          );
+        }
+      });
+      client.connect().then(
+        async () => {
+          for (let publish of publishes) {
+            for (let channel of publish.channels) {
+              await client.publish(channel, publish.message);
+            }
+          }
+          await client.quit();
+        },
+        (err) => {
+          if (config.logger) {
             config.logger(
               'error',
               new Date().toISOString(),
-              `Publish send error. (${err.toString()}, ${host})`,
+              `Redis connection error. (${err})`,
             );
           }
-
-          client.close();
-        });
-      });
+        },
+      );
     }
   }
 
@@ -415,17 +490,20 @@ export default class PubSub {
 
     this.transactionPublishes = notReadyTransactionPublishes;
 
-    let configMap = new Map<Config, string[]>();
+    let configMap = new Map<
+      Config,
+      { payload: string; channels: string[] }[]
+    >();
 
     for (let publish of readyTransactionPublishes) {
       const arr = configMap.get(publish.config) || [];
-      arr.push(publish.payload);
+      arr.push({ payload: publish.payload, channels: publish.channels });
       configMap.set(publish.config, arr);
     }
 
     const tokenMap: { [k: string]: string } = {};
 
-    for (let [config, payloads] of configMap.entries()) {
+    for (let [config, publishes] of configMap.entries()) {
       if (!(config.publishKey in tokenMap)) {
         tokenMap[config.publishKey] = jwt.sign(
           {
@@ -438,23 +516,40 @@ export default class PubSub {
         );
       }
 
-      if (payloads.length === 1) {
+      if (publishes.length === 1) {
         this.publish(
-          JSON.stringify({
-            ...JSON.parse(payloads[0]),
-            token: tokenMap[config.publishKey],
-          }),
+          [
+            {
+              message: JSON.stringify({
+                ...JSON.parse(publishes[0].payload),
+                token: tokenMap[config.publishKey],
+              }),
+              channels: publishes[0].channels,
+            },
+          ],
           config,
         );
       } else {
+        // TODO: Figure out how to do multiple over Redis.
+        // this.publish(
+        //   JSON.stringify({
+        //     action: 'multiple',
+        //     messages: payloads.map((payload) => ({
+        //       ...JSON.parse(payload),
+        //       token: tokenMap[config.publishKey],
+        //     })),
+        //   }),
+        //   config,
+        // );
+
         this.publish(
-          JSON.stringify({
-            action: 'multiple',
-            messages: payloads.map((payload) => ({
-              ...JSON.parse(payload),
+          publishes.map((publish) => ({
+            message: JSON.stringify({
+              ...JSON.parse(publish.payload),
               token: tokenMap[config.publishKey],
-            })),
-          }),
+            }),
+            channels: publish.channels,
+          })),
           config,
         );
       }
@@ -489,11 +584,43 @@ export default class PubSub {
     }
 
     this.server.on('connection', this.handleRequest.bind(this));
+
+    this.readyForSubscriptions = new Promise((resolve, reject) => {
+      if (!config.redisUrl) {
+        resolve();
+        return;
+      }
+      const { redisUrl, redisUsername, redisPassword } = config;
+      this.redis = createClient({
+        url: redisUrl,
+        username: redisUsername ?? undefined,
+        password: redisPassword ?? undefined,
+      });
+      this.redis.on('error', (err) => {
+        if (config.logger) {
+          config.logger(
+            'error',
+            new Date().toISOString(),
+            `Redis client error. (${err})`,
+          );
+        }
+      });
+      this.redis.connect().then(async () => {
+        for (let channel in this.redisSubscriptions) {
+          await this.redis?.subscribe(
+            channel,
+            this.redisSubscriptions[channel],
+          );
+        }
+        resolve();
+      }, reject);
+    });
   }
 
   public close() {
     this.server.removeAllListeners();
     this.server.close();
+    this.redis?.destroy();
   }
 
   public handleRequest(ws: WebSocket, request: IncomingMessage) {
@@ -562,7 +689,39 @@ export default class PubSub {
           await this.handleSubscription(ws, data);
           break;
         case 'publish':
-          await this.handlePublish(ws, data);
+          await this.handlePublish(data, `${this.remoteAddresses.get(ws)}`);
+          if (!dontRelay) {
+            // Relay the publish to other servers.
+            this.relay(msg);
+          }
+          break;
+        case 'multiple':
+          for (let individual of data.messages) {
+            await handleMessageData(
+              individual,
+              // These will be published with the multiple payload.
+              individual.action === 'publish',
+            );
+          }
+          if (data.messages.find((msg) => msg.action === 'publish') != null) {
+            // Relay the publish to other servers.
+            this.relay(msg);
+          }
+          break;
+      }
+    };
+    await handleMessageData(data);
+  }
+
+  public async onRedisPublish(msg: string, channel: string) {
+    const data: MessageData = JSON.parse(msg);
+    if (!data.action || ['publish', 'multiple'].indexOf(data.action) === -1) {
+      return;
+    }
+    const handleMessageData = async (data: MessageData, dontRelay = false) => {
+      switch (data.action) {
+        case 'publish':
+          await this.handlePublish(data, `redis:${channel}`);
           if (!dontRelay) {
             // Relay the publish to other servers.
             this.relay(msg);
@@ -589,7 +748,7 @@ export default class PubSub {
   /**
    * Clean up after users who leave.
    */
-  public onClose(ws: WebSocket, description: string) {
+  public async onClose(ws: WebSocket, description: string) {
     this.config.logger(
       'log',
       new Date().toISOString(),
@@ -610,6 +769,13 @@ export default class PubSub {
             delete curSubscriptions[curQuery];
             if (Object.keys(this.querySubs[curEtype]).length === 0) {
               delete this.querySubs[curEtype];
+
+              // Unsubscribe from the entity channel on Redis.
+              const channel = `entity:${curEtype}`;
+              if (this.redis && channel in this.redisSubscriptions) {
+                delete this.redisSubscriptions[channel];
+                await this.redis?.unsubscribe(channel);
+              }
             }
           } else {
             if (this.config.broadcastCounts) {
@@ -641,6 +807,13 @@ export default class PubSub {
 
         if (count === 0) {
           delete this.uidSubs[curUID];
+
+          // Unsubscribe from the UID channel on Redis.
+          const channel = `uid:${curUID}`;
+          if (this.redis && channel in this.redisSubscriptions) {
+            delete this.redisSubscriptions[channel];
+            await this.redis?.unsubscribe(channel);
+          }
         } else {
           if (this.config.broadcastCounts) {
             // Notify clients of the subscription count.
@@ -701,6 +874,8 @@ export default class PubSub {
    * Handle a subscribe or unsubscribe from a client.
    */
   private async handleSubscription(ws: WebSocket, data: SubscribeMessageData) {
+    await this.readyForSubscriptions;
+
     try {
       if ('query' in data && data.query != null) {
         // Request is for a query.
@@ -829,6 +1004,13 @@ export default class PubSub {
       }
       if (!(serialArgs in this.querySubs[etype])) {
         this.querySubs[etype][serialArgs] = new Map();
+      }
+
+      // Subscribe to the entity channel on Redis.
+      const channel = `entity:${etype}`;
+      if (this.redis && !(channel in this.redisSubscriptions)) {
+        this.redisSubscriptions[channel] = this.onRedisPublish.bind(this);
+        await this.redis.subscribe(channel, this.redisSubscriptions[channel]);
       }
 
       let authToken = null;
@@ -1001,6 +1183,14 @@ export default class PubSub {
         if (Object.keys(this.querySubs[etype]).length === 0) {
           delete this.querySubs[etype];
         }
+
+        // Unsubscribe from the entity channel on Redis.
+        const channel = `entity:${etype}`;
+        if (this.redis && channel in this.redisSubscriptions) {
+          delete this.redisSubscriptions[channel];
+          await this.redis?.unsubscribe(channel);
+        }
+
         return;
       }
 
@@ -1036,6 +1226,13 @@ export default class PubSub {
       this.uidSubs[data['uid']].set(ws, {
         count: !!data.count,
       });
+
+      // Subscribe to the UID channel on Redis.
+      const channel = `uid:${data.uid}`;
+      if (this.redis && !(channel in this.redisSubscriptions)) {
+        this.redisSubscriptions[channel] = this.onRedisPublish.bind(this);
+        await this.redis.subscribe(channel, this.redisSubscriptions[channel]);
+      }
 
       let authToken = null;
       let switchToken = null;
@@ -1127,6 +1324,14 @@ export default class PubSub {
       if (count === 0) {
         // No more subscribed clients.
         delete this.uidSubs[data.uid];
+
+        // Unsubscribe from the UID channel on Redis.
+        const channel = `uid:${data.uid}`;
+        if (this.redis && channel in this.redisSubscriptions) {
+          delete this.redisSubscriptions[channel];
+          await this.redis?.unsubscribe(channel);
+        }
+
         return;
       }
 
@@ -1150,12 +1355,12 @@ export default class PubSub {
   /**
    * Handle a publish from a client.
    */
-  private async handlePublish(ws: WebSocket, data: PublishMessageData) {
+  private async handlePublish(data: PublishMessageData, remoteAddress: string) {
     if (!('token' in data) || data.token == null) {
       this.config.logger(
         'info',
         new Date().toISOString(),
-        `Received a publish without a token, ignoring! (${this.remoteAddresses.get(ws)})`,
+        `Received a publish without a token, ignoring! (${remoteAddress})`,
       );
       return;
     }
@@ -1170,7 +1375,7 @@ export default class PubSub {
       this.config.logger(
         'info',
         new Date().toISOString(),
-        `Received a publish with an invalid token, ignoring! (${payload}, ${this.remoteAddresses.get(ws)})`,
+        `Received a publish with an invalid token, ignoring! (${payload}, ${remoteAddress})`,
       );
       return;
     }
@@ -1181,7 +1386,7 @@ export default class PubSub {
       this.config.logger(
         'info',
         new Date().toISOString(),
-        `Received a publish with a malformed token, ignoring! (${this.remoteAddresses.get(ws)})`,
+        `Received a publish with a malformed token, ignoring! (${remoteAddress})`,
       );
       return;
     }
@@ -1194,7 +1399,7 @@ export default class PubSub {
       this.config.logger(
         'info',
         new Date().toISOString(),
-        `Received a publish with an untimely token, ignoring! (${this.remoteAddresses.get(ws)})`,
+        `Received a publish with an untimely token, ignoring! (${remoteAddress})`,
       );
       return;
     }
@@ -1210,7 +1415,7 @@ export default class PubSub {
     ) {
       // Publish is an entity.
 
-      await this.handlePublishEntity(ws, data);
+      await this.handlePublishEntity(data, remoteAddress);
     }
 
     if (
@@ -1223,7 +1428,7 @@ export default class PubSub {
     ) {
       // Publish is a UID.
 
-      await this.handlePublishUid(ws, data);
+      await this.handlePublishUid(data, remoteAddress);
     }
   }
 
@@ -1231,13 +1436,13 @@ export default class PubSub {
    * Handle an entity publish from a client.
    */
   private async handlePublishEntity(
-    ws: WebSocket,
     data: PublishEntityMessageData,
+    remoteAddress: string,
   ) {
     this.config.logger(
       'log',
       new Date().toISOString(),
-      `Received an entity publish! (${data.guid}, ${data.event}, ${this.remoteAddresses.get(ws)})`,
+      `Received an entity publish! (${data.guid}, ${data.event}, ${remoteAddress})`,
     );
 
     const etype = data.etype;
@@ -1599,13 +1804,16 @@ export default class PubSub {
   /**
    * Handle a UID publish from a client.
    */
-  private async handlePublishUid(ws: WebSocket, data: PublishUidMessageData) {
+  private async handlePublishUid(
+    data: PublishUidMessageData,
+    remoteAddress: string,
+  ) {
     this.config.logger(
       'log',
       new Date().toISOString(),
       `Received a UID publish! (${
         'name' in data ? data.name : `${data.oldName} => ${data.newName}`
-      }, ${data.event}, ${this.remoteAddresses.get(ws)})`,
+      }, ${data.event}, ${remoteAddress})`,
     );
 
     const names = [data.name, data.oldName].filter(

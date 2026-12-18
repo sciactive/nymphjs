@@ -31,7 +31,7 @@ const nymph = new Nymph({
 const Employee = nymph.addEntityClass(EmployeeClass);
 const Restricted = nymph.addEntityClass(RestrictedClass);
 
-describe('Nymph API Server and Client', () => {
+describe('API Server and Client', () => {
   async function createJane() {
     const jane = await Employee.factory();
     jane.name = 'Jane Doe';

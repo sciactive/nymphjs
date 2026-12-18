@@ -20,7 +20,9 @@
     "prepublish": "npm run clean && npm run build",
     "typecheck": "npx tsc --noEmit",
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --passWithNoTests",
-    "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --passWithNoTests --watch"
+    "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --passWithNoTests --watch",
+    "test:db:start": "docker run --rm --name nymph-redis -p 6379:6379 redis",
+    "test:db:stop": "docker kill -s TERM nymph-redis"
   },
   "publishConfig": {
     "access": "public"
@@ -40,6 +42,7 @@
     "@nymphjs/nymph": "^1.0.0",
     "jsonwebtoken": "^9.0.3",
     "lodash-es": "^4.18.1",
+    "redis": "^6.4.0",
     "ws": "^8.23.1"
   },
   "devDependencies": {
