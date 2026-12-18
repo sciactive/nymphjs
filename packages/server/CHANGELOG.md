@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.1.0](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0...v1.1.0) (2026-12-18)
+
+### Features
+
+- add redis option to pubsub server ([21bccc8](https://forge.sciactive.com/sciactive/nymphjs/commits/21bccc898f52e83bb50f7f0ec5d849ed177381d1))
+
 # [1.0.0](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-rc.2...v1.0.0) (2026-12-15)
 
 **Note:** Version bump only for package @nymphjs/server
