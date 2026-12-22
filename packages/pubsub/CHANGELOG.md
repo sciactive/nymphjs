@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.1.1...v1.2.0) (2026-12-22)
+
+### Bug Fixes
+
+- handle more pubsub errors gracefully ([b81d626](https://forge.sciactive.com/sciactive/nymphjs/commits/b81d626da3db043c012a4ffb220ea07b3e63a8bc))
+- remove heartbeat interval when pubsub server is closed ([1e43bc9](https://forge.sciactive.com/sciactive/nymphjs/commits/1e43bc9ab92c9bf7203742e3640a83586156b4d4))
+
+### Features
+
+- add websocket heartbeat to keep connections alive and detect broken ones ([4b9311a](https://forge.sciactive.com/sciactive/nymphjs/commits/4b9311adf32d6c79c47d643133baba9a92743bec))
+
 ## [1.1.1](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.1.0...v1.1.1) (2026-12-22)
 
 ### Bug Fixes
