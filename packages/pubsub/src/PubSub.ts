@@ -709,7 +709,13 @@ export default class PubSub {
    * Handle a message from a client.
    */
   public async onMessage(ws: WebSocket, msg: string) {
-    const data: MessageData = JSON.parse(msg);
+    let data: MessageData;
+    try {
+      data = JSON.parse(msg);
+    } catch (e: any) {
+      // Ignore this invalid message.
+      return;
+    }
     if (
       !data.action ||
       [
@@ -753,11 +759,25 @@ export default class PubSub {
           break;
       }
     };
-    await handleMessageData(data);
+    try {
+      await handleMessageData(data);
+    } catch (e: any) {
+      this.config.logger(
+        'error',
+        new Date().toISOString(),
+        `Message handling error. (${e?.message})`,
+      );
+    }
   }
 
   public async onRedisPublish(msg: string, channel: string) {
-    const data: MessageData = JSON.parse(msg);
+    let data: MessageData;
+    try {
+      data = JSON.parse(msg);
+    } catch (e: any) {
+      // Ignore this invalid message.
+      return;
+    }
     if (!data.action || ['publish', 'multiple'].indexOf(data.action) === -1) {
       return;
     }
@@ -785,7 +805,15 @@ export default class PubSub {
           break;
       }
     };
-    await handleMessageData(data);
+    try {
+      await handleMessageData(data);
+    } catch (e: any) {
+      this.config.logger(
+        'error',
+        new Date().toISOString(),
+        `Message handling error. (${e?.message})`,
+      );
+    }
   }
 
   /**
@@ -817,7 +845,15 @@ export default class PubSub {
               const channel = `entity:${curEtype}`;
               if (this.redis && channel in this.redisSubscriptions) {
                 delete this.redisSubscriptions[channel];
-                await this.redis?.unsubscribe(channel);
+                try {
+                  await this.redis?.unsubscribe(channel);
+                } catch (e: any) {
+                  this.config.logger(
+                    'error',
+                    new Date().toISOString(),
+                    `Redis unsubscribe error. (${e?.message})`,
+                  );
+                }
               }
             }
           } else {
@@ -855,7 +891,15 @@ export default class PubSub {
           const channel = `uid:${curUID}`;
           if (this.redis && channel in this.redisSubscriptions) {
             delete this.redisSubscriptions[channel];
-            await this.redis?.unsubscribe(channel);
+            try {
+              await this.redis?.unsubscribe(channel);
+            } catch (e: any) {
+              this.config.logger(
+                'error',
+                new Date().toISOString(),
+                `Redis unsubscribe error. (${e?.message})`,
+              );
+            }
           }
         } else {
           if (this.config.broadcastCounts) {
@@ -992,7 +1036,7 @@ export default class PubSub {
         selectors,
       }));
     } catch (e: any) {
-      this.config.logger('error', new Date().toISOString(), e.message);
+      this.config.logger('error', new Date().toISOString(), e?.message);
       return;
     }
     const etype = EntityClass.ETYPE;
@@ -1231,7 +1275,15 @@ export default class PubSub {
         const channel = `entity:${etype}`;
         if (this.redis && channel in this.redisSubscriptions) {
           delete this.redisSubscriptions[channel];
-          await this.redis?.unsubscribe(channel);
+          try {
+            await this.redis?.unsubscribe(channel);
+          } catch (e: any) {
+            this.config.logger(
+              'error',
+              new Date().toISOString(),
+              `Redis unsubscribe error. (${e?.message})`,
+            );
+          }
         }
 
         return;
@@ -1372,7 +1424,15 @@ export default class PubSub {
         const channel = `uid:${data.uid}`;
         if (this.redis && channel in this.redisSubscriptions) {
           delete this.redisSubscriptions[channel];
-          await this.redis?.unsubscribe(channel);
+          try {
+            await this.redis?.unsubscribe(channel);
+          } catch (e: any) {
+            this.config.logger(
+              'error',
+              new Date().toISOString(),
+              `Redis unsubscribe error. (${e?.message})`,
+            );
+          }
         }
 
         return;
@@ -1549,7 +1609,7 @@ export default class PubSub {
               selectors,
             }));
           } catch (e: any) {
-            this.config.logger('error', new Date().toISOString(), e.message);
+            this.config.logger('error', new Date().toISOString(), e?.message);
             return;
           }
           const qrefQueries = this.findQRefQueries(clientOptions, ...selectors);
@@ -1649,7 +1709,15 @@ export default class PubSub {
     }
 
     this.outgoingClientMessagesTimeout = setImmediate(async () => {
-      await this.updateClients();
+      try {
+        await this.updateClients();
+      } catch (e: any) {
+        this.config.logger(
+          'error',
+          new Date().toISOString(),
+          `Couldn't update clients! (${e?.message})`,
+        );
+      }
     });
   }
 
@@ -1731,12 +1799,15 @@ export default class PubSub {
           }
           current = await nymph.getEntities(options, ...selectors);
         } catch (e: any) {
+          if (nymph.tilmeld != null) {
+            nymph.tilmeld.clearSession();
+          }
           this.config.logger(
             'error',
             new Date().toISOString(),
             `Error updating client! (${e?.message}, ${this.remoteAddresses.get(curClient)})`,
           );
-          return;
+          continue;
         }
 
         const entityMap = Object.fromEntries(
@@ -1833,12 +1904,25 @@ export default class PubSub {
           }
         }
 
-        if (clientUpdates.length === 1) {
-          curClient.send(JSON.stringify(clientUpdates[0]));
-        } else if (clientUpdates.length > 1) {
-          curClient.send(
-            JSON.stringify({ query, multiple: true, messages: clientUpdates }),
+        try {
+          if (clientUpdates.length === 1) {
+            curClient.send(JSON.stringify(clientUpdates[0]));
+          } else if (clientUpdates.length > 1) {
+            curClient.send(
+              JSON.stringify({
+                query,
+                multiple: true,
+                messages: clientUpdates,
+              }),
+            );
+          }
+        } catch (e: any) {
+          this.config.logger(
+            'error',
+            new Date().toISOString(),
+            `Error updating client! (${e?.message}, ${this.remoteAddresses.get(curClient)})`,
           );
+          continue;
         }
       }
     }
