@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.1](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.1.0...v1.1.1) (2026-12-22)
+
+### Bug Fixes
+
+- handle redis errors gracefully ([145c97f](https://forge.sciactive.com/sciactive/nymphjs/commits/145c97f645a6b047e7a59cc13172b356255a1844))
+
 # [1.1.0](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0...v1.1.0) (2026-12-18)
 
 ### Features
