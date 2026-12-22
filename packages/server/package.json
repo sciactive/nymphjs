@@ -1,6 +1,6 @@
 {
   "name": "@nymphjs/server",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "description": "Nymph.js - HTTP API Server",
   "type": "module",
   "main": "dist/index.js",
@@ -44,8 +44,8 @@
     "valibot": "^1.5.0"
   },
   "devDependencies": {
-    "@nymphjs/client": "^1.0.0",
-    "@nymphjs/driver-sqlite3": "^1.0.0",
+    "@nymphjs/client": "^1.2.1",
+    "@nymphjs/driver-sqlite3": "^1.2.1",
     "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",
     "@tsconfig/recommended": "^1.0.13",

@@ -1,6 +1,6 @@
 {
   "name": "@nymphjs/driver-mysql",
-  "version": "1.0.0",
+  "version": "1.2.1",
   "description": "Nymph.js - MySQL Driver",
   "type": "module",
   "main": "dist/index.js",
@@ -46,7 +46,7 @@
     "sqlstring": "^2.3.3"
   },
   "devDependencies": {
-    "@nymphjs/tilmeld": "^1.0.0",
+    "@nymphjs/tilmeld": "^1.2.1",
     "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",
     "@tsconfig/recommended": "^1.0.13",

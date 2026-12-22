@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.2.1](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.2.0...v1.2.1) (2026-12-22)
+
+### Bug Fixes
+
+- don't remove still subscribed listeners ([48bbf40](https://forge.sciactive.com/sciactive/nymphjs/commits/48bbf409eee52b8c9b0e13506102badbf8ae1b8c))
+
 # [1.2.0](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.1.1...v1.2.0) (2026-12-22)
 
 ### Bug Fixes

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.2.1](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.2.0...v1.2.1) (2026-12-22)
+
+### Bug Fixes
+
+- exponential backoff calculation ([1889db4](https://forge.sciactive.com/sciactive/nymphjs/commits/1889db434d7c2a46b30d9898c4c1e28e0249cb35))
+
 # [1.0.0](https://forge.sciactive.com/sciactive/nymphjs/compare/v1.0.0-rc.2...v1.0.0) (2026-12-15)
 
 **Note:** Version bump only for package @nymphjs/client
