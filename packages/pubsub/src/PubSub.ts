@@ -62,6 +62,7 @@ export default class PubSub {
   >();
   private remoteAddresses = new Map<WebSocket, string | undefined>();
   private heartbeatAlive = new Map<WebSocket, boolean>();
+  private heartbeatInterval: NodeJS.Timeout;
   protected querySubs: {
     [etype: string]: {
       [query: string]: Map<WebSocket, QuerySubscriptionData>;
@@ -606,7 +607,7 @@ export default class PubSub {
 
     this.server.on('connection', this.handleRequest.bind(this));
 
-    const interval = setInterval(() => {
+    this.heartbeatInterval = setInterval(() => {
       [...this.heartbeatAlive.keys()].forEach((ws) => {
         if (this.heartbeatAlive.get(ws) === false) {
           this.onClose(ws, 'Unresponsive client terminated.');
@@ -617,9 +618,6 @@ export default class PubSub {
         ws.ping();
       });
     }, this.config.heartbeatInterval);
-    this.server.on('close', () => {
-      clearInterval(interval);
-    });
 
     this.readyForSubscriptions = new Promise((resolve, reject) => {
       if (!this.config.redisUrl) {
@@ -677,7 +675,7 @@ export default class PubSub {
   }
 
   public close() {
-    this.server.removeAllListeners();
+    clearInterval(this.heartbeatInterval);
     this.server.close();
     this.redis?.destroy();
   }
