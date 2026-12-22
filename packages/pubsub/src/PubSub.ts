@@ -435,10 +435,30 @@ export default class PubSub {
         async () => {
           for (let publish of publishes) {
             for (let channel of publish.channels) {
-              await client.publish(channel, publish.message);
+              try {
+                await client.publish(channel, publish.message);
+              } catch (e: any) {
+                if (config.logger) {
+                  config.logger(
+                    'error',
+                    new Date().toISOString(),
+                    `Redis publish error. (${e})`,
+                  );
+                }
+              }
             }
           }
-          await client.quit();
+          try {
+            await client.quit();
+          } catch (e: any) {
+            if (config.logger) {
+              config.logger(
+                'error',
+                new Date().toISOString(),
+                `Redis quit error. (${e})`,
+              );
+            }
+          }
         },
         (err) => {
           if (config.logger) {
@@ -586,34 +606,57 @@ export default class PubSub {
     this.server.on('connection', this.handleRequest.bind(this));
 
     this.readyForSubscriptions = new Promise((resolve, reject) => {
-      if (!config.redisUrl) {
+      if (!this.config.redisUrl) {
         resolve();
         return;
       }
-      const { redisUrl, redisUsername, redisPassword } = config;
+      const { redisUrl, redisUsername, redisPassword } = this.config;
       this.redis = createClient({
         url: redisUrl,
         username: redisUsername ?? undefined,
         password: redisPassword ?? undefined,
       });
       this.redis.on('error', (err) => {
-        if (config.logger) {
-          config.logger(
+        if (this.config.logger) {
+          this.config.logger(
             'error',
             new Date().toISOString(),
             `Redis client error. (${err})`,
           );
         }
       });
-      this.redis.connect().then(async () => {
-        for (let channel in this.redisSubscriptions) {
-          await this.redis?.subscribe(
-            channel,
-            this.redisSubscriptions[channel],
+      this.redis.on('ready', async () => {
+        if (this.config.logger) {
+          this.config.logger(
+            'info',
+            new Date().toISOString(),
+            `Redis client ready.`,
           );
         }
-        resolve();
-      }, reject);
+      });
+      this.redis.on('reconnecting', async () => {
+        if (this.config.logger) {
+          this.config.logger(
+            'info',
+            new Date().toISOString(),
+            `Redis client reconnecting...`,
+          );
+        }
+      });
+      this.redis.connect().then(
+        () => resolve(),
+        (err) => {
+          if (this.config.logger) {
+            this.config.logger(
+              'error',
+              new Date().toISOString(),
+              `Could not connect to Redis server. Shutting down! (${err})`,
+            );
+          }
+          this.close();
+          reject();
+        },
+      );
     });
   }
 
