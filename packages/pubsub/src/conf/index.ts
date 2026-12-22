@@ -66,6 +66,13 @@ export interface Config {
    */
   broadcastCounts: boolean;
   /**
+   * How often the server sends a ping to all connected clients.
+   *
+   * This also controls how long they have to send back a pong before they are
+   * considered unresponsive.
+   */
+  heartbeatInterval: number;
+  /**
    * Function to log PubSub info/error messages.
    */
   logger: (...args: any[]) => void;

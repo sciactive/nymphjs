@@ -61,6 +61,7 @@ export default class PubSub {
     { authToken: string; switchToken?: string }
   >();
   private remoteAddresses = new Map<WebSocket, string | undefined>();
+  private heartbeatAlive = new Map<WebSocket, boolean>();
   protected querySubs: {
     [etype: string]: {
       [query: string]: Map<WebSocket, QuerySubscriptionData>;
@@ -605,6 +606,21 @@ export default class PubSub {
 
     this.server.on('connection', this.handleRequest.bind(this));
 
+    const interval = setInterval(() => {
+      [...this.heartbeatAlive.keys()].forEach((ws) => {
+        if (this.heartbeatAlive.get(ws) === false) {
+          this.onClose(ws, 'Unresponsive client terminated.');
+          return ws.terminate();
+        }
+
+        this.heartbeatAlive.set(ws, false);
+        ws.ping();
+      });
+    }, this.config.heartbeatInterval);
+    this.server.on('close', () => {
+      clearInterval(interval);
+    });
+
     this.readyForSubscriptions = new Promise((resolve, reject) => {
       if (!this.config.redisUrl) {
         resolve();
@@ -688,6 +704,11 @@ export default class PubSub {
     );
 
     this.remoteAddresses.set(ws, request.socket.remoteAddress);
+
+    this.heartbeatAlive.set(ws, true);
+    ws.on('pong', () => {
+      this.heartbeatAlive.set(ws, true);
+    });
 
     ws.on('error', (err) => {
       this.onError(ws, err);
@@ -825,6 +846,10 @@ export default class PubSub {
       new Date().toISOString(),
       `Client skedaddled. (${description}, ${this.remoteAddresses.get(ws)})`,
     );
+
+    this.remoteAddresses.delete(ws);
+    this.heartbeatAlive.delete(ws);
+    this.outgoingClientMessages.delete(ws);
 
     let mess = 0;
     for (let curEtype in this.querySubs) {

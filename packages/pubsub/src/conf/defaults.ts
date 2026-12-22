@@ -13,6 +13,7 @@ export default {
   redisUsername: null,
   redisPassword: null,
   broadcastCounts: false,
+  heartbeatInterval: 30000,
   logger: (type: 'info' | 'log' | 'error', ...args: any[]) =>
     console[type](...args),
 } as Config;
