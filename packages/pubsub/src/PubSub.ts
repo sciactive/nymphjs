@@ -867,9 +867,9 @@ export default class PubSub {
               // Unsubscribe from the entity channel on Redis.
               const channel = `entity:${curEtype}`;
               if (this.redis && channel in this.redisSubscriptions) {
-                delete this.redisSubscriptions[channel];
                 try {
                   await this.redis?.unsubscribe(channel);
+                  delete this.redisSubscriptions[channel];
                 } catch (e: any) {
                   this.config.logger(
                     'error',
@@ -913,9 +913,9 @@ export default class PubSub {
           // Unsubscribe from the UID channel on Redis.
           const channel = `uid:${curUID}`;
           if (this.redis && channel in this.redisSubscriptions) {
-            delete this.redisSubscriptions[channel];
             try {
               await this.redis?.unsubscribe(channel);
+              delete this.redisSubscriptions[channel];
             } catch (e: any) {
               this.config.logger(
                 'error',
@@ -1297,9 +1297,9 @@ export default class PubSub {
         // Unsubscribe from the entity channel on Redis.
         const channel = `entity:${etype}`;
         if (this.redis && channel in this.redisSubscriptions) {
-          delete this.redisSubscriptions[channel];
           try {
             await this.redis?.unsubscribe(channel);
+            delete this.redisSubscriptions[channel];
           } catch (e: any) {
             this.config.logger(
               'error',
@@ -1446,9 +1446,9 @@ export default class PubSub {
         // Unsubscribe from the UID channel on Redis.
         const channel = `uid:${data.uid}`;
         if (this.redis && channel in this.redisSubscriptions) {
-          delete this.redisSubscriptions[channel];
           try {
             await this.redis?.unsubscribe(channel);
+            delete this.redisSubscriptions[channel];
           } catch (e: any) {
             this.config.logger(
               'error',
