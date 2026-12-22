@@ -293,7 +293,7 @@ export default class PubSub {
           this._attemptConnect();
         }
       },
-      Math.max(Math.pow(attempts, 2) * 5000, 1000 * 60 * 10),
+      Math.min(Math.pow(attempts, 2) * 5000, 1000 * 60 * 10),
     );
   }
 
