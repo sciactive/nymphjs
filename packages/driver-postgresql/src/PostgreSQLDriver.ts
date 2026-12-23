@@ -40,6 +40,9 @@ type PostgreSQLDriverConnection = {
   done: () => void;
 };
 
+/**
+ * Internal connection state store.
+ */
 type InternalStore = {
   connection: PostgreSQLDriverConnection | null;
   latestPromise: Promise<any>;

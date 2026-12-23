@@ -1,5 +1,8 @@
 import { EntityConstructor, EntityInterface } from './Entity.types.js';
 
+/**
+ * A cache of entities using weak references.
+ */
 export class EntityWeakCache {
   private references: Map<string, { [k: string]: WeakRef<EntityInterface> }> =
     new Map();

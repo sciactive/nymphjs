@@ -1,3 +1,6 @@
+/**
+ * A cache of currently running queries using weak references.
+ */
 export class QueryWeakCache {
   private queries: Map<string, WeakRef<Promise<any>>> = new Map();
 

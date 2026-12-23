@@ -202,8 +202,7 @@ export interface Group extends GroupData {}
  * Written by Hunter Perrin for SciActive.
  *
  * @author Hunter Perrin <hperrin@port87.com>
- * @copyright SciActive Inc
- * @see http://nymph.io/
+ * @see {@link http://nymph.io/}
  */
 export class Group extends AbleObject<GroupData> {
   static ETYPE = 'tilmeld_group';
@@ -603,7 +602,7 @@ export class Group extends AbleObject<GroupData> {
   /**
    * Check whether the group is a descendant of the given group.
    *
-   * @param group The group, or the group's GUID.
+   * @param givenGroup The group, or the group's GUID.
    * @returns True or false.
    */
   public async $isDescendant(givenGroup: Group | string): Promise<boolean> {

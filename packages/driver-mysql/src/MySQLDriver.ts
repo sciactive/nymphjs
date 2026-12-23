@@ -34,6 +34,9 @@ import {
   MySQLDriverConfigDefaults as defaults,
 } from './conf/index.js';
 
+/**
+ * Internal connection state store.
+ */
 type InternalStore = {
   connection: PoolConnection | null;
   latestPromise: Promise<any>;

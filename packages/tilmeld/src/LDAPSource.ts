@@ -442,8 +442,7 @@ export interface LDAPSource extends LDAPSourceData {}
  * Written by Hunter Perrin for SciActive.
  *
  * @author Hunter Perrin <hperrin@port87.com>
- * @copyright SciActive Inc
- * @see http://nymph.io/
+ * @see {@link http://nymph.io/}
  */
 export class LDAPSource extends Entity<LDAPSourceData> {
   static ETYPE = 'tilmeld_ldapsource';

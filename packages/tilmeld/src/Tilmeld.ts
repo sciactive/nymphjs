@@ -32,8 +32,7 @@ import { enforceTilmeld } from './enforceTilmeld.js';
  * Written by Hunter Perrin for SciActive.
  *
  * @author Hunter Perrin <hperrin@port87.com>
- * @copyright SciActive Inc
- * @see http://nymph.io/
+ * @see {@link http://nymph.io/}
  */
 export default class Tilmeld implements TilmeldInterface {
   /**
@@ -640,7 +639,8 @@ export default class Tilmeld implements TilmeldInterface {
    * Add selectors to a list of options and selectors which will limit results
    * to only entities the current user has access to.
    *
-   * @param optionsAndSelectors The options and selectors of the query.
+   * @param options The options of the query.
+   * @param selectors The selectors of the query.
    */
   public addAccessControlSelectors(
     options: Options,

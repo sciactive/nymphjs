@@ -324,6 +324,9 @@ export const TagSchema = v.pipe(
   ),
 );
 
+/**
+ * Anything representable with JSON.
+ */
 type JsonData =
   string | number | boolean | null | { [key: string]: JsonData } | JsonData[];
 export const JsonSchema: v.GenericSchema<JsonData> = v.lazy(() =>

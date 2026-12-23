@@ -85,6 +85,9 @@ export type RequestCallback = (url: string, options: RequestInit) => void;
 
 export type ResponseCallback = (response: Response, text: string) => void;
 
+/**
+ * NymphQL options.
+ */
 export type Options<T extends EntityConstructor = EntityConstructor> = {
   /**
    * The Entity class to query.
@@ -127,10 +130,19 @@ export type Options<T extends EntityConstructor = EntityConstructor> = {
   acRequest?: TilmeldAccessRequest;
 };
 
+/**
+ * A clause can be either the primitive form or an array of them.
+ */
 export type Clause<C> = C | Exclude<C, undefined>[];
 
+/**
+ * A value that can also be a relative time value.
+ */
 export type OrWithTime<T> = T | [string, null, string];
 
+/**
+ * The primitive types for selector clauses.
+ */
 type PrimitiveSelector = {
   guid?: string;
   '!guid'?: PrimitiveSelector['guid'];
@@ -187,6 +199,9 @@ type PrimitiveSelector = {
   '!selector'?: PrimitiveSelector['selector'];
 };
 
+/**
+ * A NymphQL selector.
+ */
 export type Selector = {
   type: '&' | '|' | '!&' | '!|';
 
@@ -245,6 +260,9 @@ export type Selector = {
   '!selector'?: Selector['selector'];
 };
 
+/**
+ * Access request levels let you select a subset of what the user can access.
+ */
 export enum TilmeldAccessRequest {
   /**
    * The default level, any possible entity readable by the user.

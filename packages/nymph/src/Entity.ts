@@ -1148,7 +1148,7 @@ export default class Entity<T extends {} = {}> implements EntityInterface {
 
   /**
    * Set up a sleeping reference.
-   * @param array $reference The reference to use to wake.
+   * @param reference The reference to use to wake.
    */
   protected $referenceSleep(reference: EntityReference) {
     if (

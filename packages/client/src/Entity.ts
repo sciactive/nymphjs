@@ -909,6 +909,10 @@ export default class Entity<T extends {} = {}> implements EntityInterface {
     }) as Promise<Entity<T>>;
   }
 
+  /**
+   * Set up a sleeping reference.
+   * @param reference The reference to use to wake.
+   */
   protected $referenceSleep(reference: EntityReference) {
     this.$isASleepingReference = true;
     this.guid = reference[1];

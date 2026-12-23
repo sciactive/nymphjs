@@ -32,6 +32,9 @@ import {
   SQLite3DriverConfigDefaults as defaults,
 } from './conf/index.js';
 
+/**
+ * Internal connection state store.
+ */
 class InternalStore {
   public link: DatabaseSync;
   public linkWrite?: DatabaseSync;
