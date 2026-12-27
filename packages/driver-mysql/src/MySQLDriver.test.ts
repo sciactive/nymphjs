@@ -18,6 +18,9 @@ const mysqlConfig = {
   database: 'nymph',
   user: 'nymph',
   password: 'nymph',
+  customPoolConfig: {
+    allowPublicKeyRetrieval: true,
+  },
 };
 
 const nymph = new Nymph({}, new MySQLDriver(mysqlConfig));

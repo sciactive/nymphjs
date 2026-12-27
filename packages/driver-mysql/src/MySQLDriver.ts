@@ -93,12 +93,13 @@ export default class MySQLDriver extends NymphDriver {
     this.config = { ...defaults, ...config };
     const { host, user, password, database, port, customPoolConfig } =
       this.config;
-    this.mysqlConfig = customPoolConfig ?? {
+    this.mysqlConfig = {
       host,
       user,
       password,
       database,
       port,
+      ...(customPoolConfig ?? {}),
     };
     this.prefix = this.config.prefix;
     if (link != null) {
