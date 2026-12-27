@@ -70,7 +70,7 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
     noConsole: true,
   };
   const nymph = new Nymph(nymphOptions);
-  const pubsub = new PubSub(nymphOptions, nymph);
+  let pubsub = new PubSub(nymphOptions, nymph);
   const Employee = nymph.addEntityClass(EmployeeClass);
   const Restricted = nymph.addEntityClass(RestrictedClass);
   const PubSubDisabled = nymph.addEntityClass(PubSubDisabledClass);
@@ -127,30 +127,38 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
     it('notified of new match', async () => {
       let jane: Promise<EmployeeClass>;
 
-      await new Promise<void>((resolve) => {
-        let updated = false;
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            equal: ['name', 'Jane Doe'],
-          },
-        )(async (update) => {
-          if (updated) {
-            expect('added' in update && update.added).toEqual(
-              (await jane).guid,
-            );
-            expect('data' in update && update.data.guid).toEqual(
-              (await jane).guid,
-            );
-            subscription.unsubscribe();
-            resolve();
-          } else {
-            expect(update).toEqual([]);
-            updated = true;
-            jane = createJane();
-          }
-        });
+      await new Promise<void>((resolve, reject) => {
+        try {
+          let updated = false;
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              equal: ['name', 'Jane Doe'],
+            },
+          )(async (update) => {
+            try {
+              if (updated) {
+                expect('added' in update && update.added).toEqual(
+                  (await jane).guid,
+                );
+                expect('data' in update && update.data.guid).toEqual(
+                  (await jane).guid,
+                );
+                subscription.unsubscribe();
+                resolve();
+              } else {
+                expect(update).toEqual([]);
+                updated = true;
+                jane = createJane();
+              }
+            } catch (e: any) {
+              reject(e);
+            }
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
@@ -158,94 +166,114 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       let guid: string;
       let committed = false;
 
-      await new Promise<void>((resolve) => {
-        let updated = false;
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            equal: ['name', 'Steve Transaction'],
-          },
-        )(async (update) => {
-          if (updated) {
-            if (committed) {
-              expect('added' in update && update.added).toEqual(guid);
-              expect('data' in update && update.data.guid).toEqual(guid);
-            } else {
-              throw new Error('Update arrived before transaction committed.');
-            }
-            subscription.unsubscribe();
-            resolve();
-          } else {
-            expect(update).toEqual([]);
-            updated = true;
-            const tnymph = await nymphServer.startTransaction('steve');
-            const Employee = tnymph.getEntityClass(EmployeeModel);
-            const steve = await Employee.factory();
-            steve.name = 'Steve Transaction';
-            steve.current = true;
-            steve.salary = 8000000;
-            steve.startDate = Date.now();
-            steve.subordinates = [];
-            steve.title = 'Seniorer Person';
+      await new Promise<void>((resolve, reject) => {
+        try {
+          let updated = false;
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              equal: ['name', 'Steve Transaction'],
+            },
+          )(async (update) => {
             try {
-              await steve.$save();
-              guid = steve.guid as string;
-              await new Promise<void>((res) => setTimeout(res, 1000));
-              committed = true;
-              await tnymph.commit('steve');
+              if (updated) {
+                if (committed) {
+                  expect('added' in update && update.added).toEqual(guid);
+                  expect('data' in update && update.data.guid).toEqual(guid);
+                } else {
+                  throw new Error(
+                    'Update arrived before transaction committed.',
+                  );
+                }
+                subscription.unsubscribe();
+                resolve();
+              } else {
+                expect(update).toEqual([]);
+                updated = true;
+                const tnymph = await nymphServer.startTransaction('steve');
+                const Employee = tnymph.getEntityClass(EmployeeModel);
+                const steve = await Employee.factory();
+                steve.name = 'Steve Transaction';
+                steve.current = true;
+                steve.salary = 8000000;
+                steve.startDate = Date.now();
+                steve.subordinates = [];
+                steve.title = 'Seniorer Person';
+                try {
+                  await steve.$save();
+                  guid = steve.guid as string;
+                  await new Promise<void>((res) => setTimeout(res, 1000));
+                  committed = true;
+                  await tnymph.commit('steve');
+                } catch (e: any) {
+                  console.error('Error creating entity: ', e);
+                  throw e;
+                }
+              }
             } catch (e: any) {
-              console.error('Error creating entity: ', e);
-              throw e;
+              reject(e);
             }
-          }
-        });
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
     it('not notified of new match when transaction rolled back', async () => {
       let guid: string;
 
-      await new Promise<void>((resolve) => {
-        let updated = false;
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            equal: ['name', 'Steve Rollback'],
-          },
-        )(async (update) => {
-          if (updated) {
-            if ('added' in update && update.added === guid) {
-              throw new Error('Update arrived after transaction rolled back.');
-            }
-            throw new Error('Update arrived unrelated to transaction.');
-          } else {
-            expect(update).toEqual([]);
-            updated = true;
-            const tnymph = await nymphServer.startTransaction('steve');
-            const Employee = tnymph.getEntityClass(EmployeeModel);
-            const steve = await Employee.factory();
-            steve.name = 'Steve Rollback';
-            steve.current = true;
-            steve.salary = 8000000;
-            steve.startDate = Date.now();
-            steve.subordinates = [];
-            steve.title = 'Seniorer Person';
+      await new Promise<void>((resolve, reject) => {
+        try {
+          let updated = false;
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              equal: ['name', 'Steve Rollback'],
+            },
+          )(async (update) => {
             try {
-              await steve.$save();
-              guid = steve.guid as string;
-              await new Promise<void>((res) => setTimeout(res, 600));
-              await tnymph.rollback('steve');
-              await new Promise<void>((res) => setTimeout(res, 600));
-              subscription.unsubscribe();
-              resolve();
+              if (updated) {
+                if ('added' in update && update.added === guid) {
+                  throw new Error(
+                    'Update arrived after transaction rolled back.',
+                  );
+                }
+                throw new Error('Update arrived unrelated to transaction.');
+              } else {
+                expect(update).toEqual([]);
+                updated = true;
+                const tnymph = await nymphServer.startTransaction('steve');
+                const Employee = tnymph.getEntityClass(EmployeeModel);
+                const steve = await Employee.factory();
+                steve.name = 'Steve Rollback';
+                steve.current = true;
+                steve.salary = 8000000;
+                steve.startDate = Date.now();
+                steve.subordinates = [];
+                steve.title = 'Seniorer Person';
+                try {
+                  await steve.$save();
+                  guid = steve.guid as string;
+                  await new Promise<void>((res) => setTimeout(res, 600));
+                  await tnymph.rollback('steve');
+                  await new Promise<void>((res) => setTimeout(res, 600));
+                  subscription.unsubscribe();
+                  resolve();
+                } catch (e: any) {
+                  console.error('Error creating entity: ', e);
+                  throw e;
+                }
+              }
             } catch (e: any) {
-              console.error('Error creating entity: ', e);
-              throw e;
+              reject(e);
             }
-          }
-        });
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
@@ -253,73 +281,84 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       let guid: string;
       let committed = false;
 
-      await new Promise<void>((resolve) => {
-        let updated = false;
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            equal: ['name', 'Steve Complex'],
-          },
-        )(async (update) => {
-          if (updated) {
-            if (committed) {
-              expect('added' in update && update.added).toEqual(guid);
-              expect('data' in update && update.data.guid).toEqual(guid);
-            } else {
-              throw new Error('Update arrived before transaction committed.');
-            }
-            subscription.unsubscribe();
-            resolve();
-          } else {
-            expect(update).toEqual([]);
-            updated = true;
-            const tnymphTop = await nymphServer.startTransaction('steve-top');
-
-            // Start a transaction that ultimately gets rolled back.
-            const tnymphB = await tnymphTop.startTransaction('steve-b');
-            const EmployeeB = tnymphB.getEntityClass(EmployeeModel);
-            const badSteve = await EmployeeB.factory();
-            badSteve.name = 'Steve Complex';
-            badSteve.current = true;
-            badSteve.salary = 8000000;
-            badSteve.startDate = Date.now();
-            badSteve.subordinates = [];
-            badSteve.title = 'Seniorer Person';
+      await new Promise<void>((resolve, reject) => {
+        try {
+          let updated = false;
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              equal: ['name', 'Steve Complex'],
+            },
+          )(async (update) => {
             try {
-              await badSteve.$save();
-              await new Promise<void>((res) => setTimeout(res, 200));
-              await tnymphB.rollback('steve-b');
-              await new Promise<void>((res) => setTimeout(res, 200));
-            } catch (e: any) {
-              console.error('Error creating entity: ', e);
-              throw e;
-            }
+              if (updated) {
+                if (committed) {
+                  expect('added' in update && update.added).toEqual(guid);
+                  expect('data' in update && update.data.guid).toEqual(guid);
+                } else {
+                  throw new Error(
+                    'Update arrived before transaction committed.',
+                  );
+                }
+                subscription.unsubscribe();
+                resolve();
+              } else {
+                expect(update).toEqual([]);
+                updated = true;
+                const tnymphTop =
+                  await nymphServer.startTransaction('steve-top');
 
-            // Start a transaction that ultimately gets committed.
-            const tnymphA = await tnymphTop.startTransaction('steve-a');
-            const EmployeeA = tnymphA.getEntityClass(EmployeeModel);
-            const goodSteve = await EmployeeA.factory();
-            goodSteve.name = 'Steve Complex';
-            goodSteve.current = true;
-            goodSteve.salary = 8000000;
-            goodSteve.startDate = Date.now();
-            goodSteve.subordinates = [];
-            goodSteve.title = 'Seniorer Person';
-            try {
-              await goodSteve.$save();
-              guid = goodSteve.guid as string;
-              await new Promise<void>((res) => setTimeout(res, 200));
-              await tnymphA.commit('steve-a');
-              await new Promise<void>((res) => setTimeout(res, 400));
-              committed = true;
-              await tnymphTop.commit('steve-top');
+                // Start a transaction that ultimately gets rolled back.
+                const tnymphB = await tnymphTop.startTransaction('steve-b');
+                const EmployeeB = tnymphB.getEntityClass(EmployeeModel);
+                const badSteve = await EmployeeB.factory();
+                badSteve.name = 'Steve Complex';
+                badSteve.current = true;
+                badSteve.salary = 8000000;
+                badSteve.startDate = Date.now();
+                badSteve.subordinates = [];
+                badSteve.title = 'Seniorer Person';
+                try {
+                  await badSteve.$save();
+                  await new Promise<void>((res) => setTimeout(res, 200));
+                  await tnymphB.rollback('steve-b');
+                  await new Promise<void>((res) => setTimeout(res, 200));
+                } catch (e: any) {
+                  console.error('Error creating entity: ', e);
+                  throw e;
+                }
+
+                // Start a transaction that ultimately gets committed.
+                const tnymphA = await tnymphTop.startTransaction('steve-a');
+                const EmployeeA = tnymphA.getEntityClass(EmployeeModel);
+                const goodSteve = await EmployeeA.factory();
+                goodSteve.name = 'Steve Complex';
+                goodSteve.current = true;
+                goodSteve.salary = 8000000;
+                goodSteve.startDate = Date.now();
+                goodSteve.subordinates = [];
+                goodSteve.title = 'Seniorer Person';
+                try {
+                  await goodSteve.$save();
+                  guid = goodSteve.guid as string;
+                  await new Promise<void>((res) => setTimeout(res, 200));
+                  await tnymphA.commit('steve-a');
+                  await new Promise<void>((res) => setTimeout(res, 400));
+                  committed = true;
+                  await tnymphTop.commit('steve-top');
+                } catch (e: any) {
+                  console.error('Error creating entity: ', e);
+                  throw e;
+                }
+              }
             } catch (e: any) {
-              console.error('Error creating entity: ', e);
-              throw e;
+              reject(e);
             }
-          }
-        });
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
@@ -327,32 +366,40 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       let jane = await createJane();
       let entities: (EmployeeClass & EmployeeData)[] = [];
 
-      await new Promise<void>((resolve) => {
-        let mdate = 0;
-        if (jane.guid == null) {
-          throw new Error('Entity is null.');
-        }
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            guid: jane.guid,
-          },
-        )(async (update) => {
-          pubsub.updateArray(entities, update);
-
-          if (mdate > 0 && (entities[0]?.mdate ?? -1) === mdate) {
-            subscription.unsubscribe();
-            resolve();
-          } else if (Array.isArray(update)) {
-            expect(update.length).toEqual(1);
-            expect(entities[0].salary).toEqual(8000000);
-            // Time for a raise!
-            jane.salary = (jane.salary ?? 0) + 1000000;
-            await jane.$save();
-            mdate = jane.mdate ?? 0;
+      await new Promise<void>((resolve, reject) => {
+        try {
+          let mdate = 0;
+          if (jane.guid == null) {
+            throw new Error('Entity is null.');
           }
-        });
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              guid: jane.guid,
+            },
+          )(async (update) => {
+            try {
+              pubsub.updateArray(entities, update);
+
+              if (mdate > 0 && (entities[0]?.mdate ?? -1) === mdate) {
+                subscription.unsubscribe();
+                resolve();
+              } else if (Array.isArray(update)) {
+                expect(update.length).toEqual(1);
+                expect(entities[0].salary).toEqual(8000000);
+                // Time for a raise!
+                jane.salary = (jane.salary ?? 0) + 1000000;
+                await jane.$save();
+                mdate = jane.mdate ?? 0;
+              }
+            } catch (e: any) {
+              reject(e);
+            }
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
 
       expect(entities[0].salary).toEqual(9000000);
@@ -362,35 +409,43 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       let [jane, john] = await createBossJane();
       let entities: (EmployeeClass & EmployeeData)[] = [];
 
-      await new Promise<void>((resolve) => {
-        let mdate = 0;
-        if (jane.guid == null || john.guid == null) {
-          throw new Error('Entity is null.');
-        }
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            qref: [
-              'subordinates',
-              [{ class: Employee }, { type: '&', guid: john.guid }],
-            ],
-          },
-        )(async (update) => {
-          pubsub.updateArray(entities, update);
-
-          if (mdate > 0 && (entities[0]?.mdate ?? -1) === mdate) {
-            subscription.unsubscribe();
-            resolve();
-          } else if (Array.isArray(update)) {
-            expect(update.length).toEqual(1);
-            expect(entities[0].salary).toEqual(8000000);
-            // Time for a raise!
-            jane.salary = (jane.salary ?? 0) + 1000000;
-            await jane.$save();
-            mdate = jane.mdate ?? 0;
+      await new Promise<void>((resolve, reject) => {
+        try {
+          let mdate = 0;
+          if (jane.guid == null || john.guid == null) {
+            throw new Error('Entity is null.');
           }
-        });
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              qref: [
+                'subordinates',
+                [{ class: Employee }, { type: '&', guid: john.guid }],
+              ],
+            },
+          )(async (update) => {
+            try {
+              pubsub.updateArray(entities, update);
+
+              if (mdate > 0 && (entities[0]?.mdate ?? -1) === mdate) {
+                subscription.unsubscribe();
+                resolve();
+              } else if (Array.isArray(update)) {
+                expect(update.length).toEqual(1);
+                expect(entities[0].salary).toEqual(8000000);
+                // Time for a raise!
+                jane.salary = (jane.salary ?? 0) + 1000000;
+                await jane.$save();
+                mdate = jane.mdate ?? 0;
+              }
+            } catch (e: any) {
+              reject(e);
+            }
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
 
       expect(entities[0].salary).toEqual(9000000);
@@ -409,34 +464,42 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       await oldEmployee2.$save();
 
       expect(
-        await new Promise<boolean>((resolve) => {
-          if (jane.guid == null || john.guid == null) {
-            throw new Error('Entity is null.');
-          }
-          const subscription = pubsub.subscribeEntities(
-            { class: Employee },
-            {
-              type: '&',
-              guid: jane.guid,
-              qref: [
-                'subordinates',
-                [{ class: Employee }, { type: '&', '!truthy': 'current' }],
-              ],
-            },
-          )(async (update) => {
-            pubsub.updateArray(entities, update);
-
-            if (entities.length) {
-              subscription.unsubscribe();
-              resolve(true);
-            } else if (Array.isArray(update)) {
-              expect(update.length).toEqual(0);
-
-              // John gets fired.
-              john.current = false;
-              await john.$save();
+        await new Promise<boolean>((resolve, reject) => {
+          try {
+            if (jane.guid == null || john.guid == null) {
+              throw new Error('Entity is null.');
             }
-          });
+            const subscription = pubsub.subscribeEntities(
+              { class: Employee },
+              {
+                type: '&',
+                guid: jane.guid,
+                qref: [
+                  'subordinates',
+                  [{ class: Employee }, { type: '&', '!truthy': 'current' }],
+                ],
+              },
+            )(async (update) => {
+              try {
+                pubsub.updateArray(entities, update);
+
+                if (entities.length) {
+                  subscription.unsubscribe();
+                  resolve(true);
+                } else if (Array.isArray(update)) {
+                  expect(update.length).toEqual(0);
+
+                  // John gets fired.
+                  john.current = false;
+                  await john.$save();
+                }
+              } catch (e: any) {
+                reject(e);
+              }
+            });
+          } catch (e: any) {
+            reject(e);
+          }
         }),
       ).toEqual(true);
 
@@ -507,32 +570,40 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       }
 
       expect(
-        await new Promise<boolean>((resolve) => {
-          if (jane.guid == null || john.guid == null) {
-            throw new Error('Entity is null.');
-          }
-          const subscription = pubsub.subscribeEntities(
-            { class: Employee },
-            {
-              type: '&',
-              truthy: 'current',
-              qref: [
-                'subordinates',
-                [{ class: Employee }, { type: '&', guid: john.guid }],
-              ],
-            },
-          )(async (update) => {
-            pubsub.updateArray(entities, update);
-
-            if (Array.isArray(update)) {
-              expect(entities.length).toEqual(1);
-              await createNewBoss();
-            } else {
-              expect(entities.length).toEqual(2);
-              subscription.unsubscribe();
-              resolve(true);
+        await new Promise<boolean>((resolve, reject) => {
+          try {
+            if (jane.guid == null || john.guid == null) {
+              throw new Error('Entity is null.');
             }
-          });
+            const subscription = pubsub.subscribeEntities(
+              { class: Employee },
+              {
+                type: '&',
+                truthy: 'current',
+                qref: [
+                  'subordinates',
+                  [{ class: Employee }, { type: '&', guid: john.guid }],
+                ],
+              },
+            )(async (update) => {
+              try {
+                pubsub.updateArray(entities, update);
+
+                if (Array.isArray(update)) {
+                  expect(entities.length).toEqual(1);
+                  await createNewBoss();
+                } else {
+                  expect(entities.length).toEqual(2);
+                  subscription.unsubscribe();
+                  resolve(true);
+                }
+              } catch (e: any) {
+                reject(e);
+              }
+            });
+          } catch (e: any) {
+            reject(e);
+          }
         }),
       ).toEqual(true);
 
@@ -543,34 +614,42 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       let [jane, john] = await createBossJane();
       let entities: (EmployeeClass & EmployeeData)[] = [];
 
-      await new Promise<void>((resolve) => {
-        if (jane.guid == null || john.guid == null) {
-          throw new Error('Entity is null.');
-        }
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            guid: jane.guid,
-            qref: [
-              'subordinates',
-              [{ class: Employee }, { type: '&', truthy: 'current' }],
-            ],
-          },
-        )(async (update) => {
-          pubsub.updateArray(entities, update);
-
-          if (!entities.length) {
-            subscription.unsubscribe();
-            resolve();
-          } else if (Array.isArray(update)) {
-            expect(update.length).toEqual(1);
-
-            // John gets fired.
-            john.current = false;
-            await john.$save();
+      await new Promise<void>((resolve, reject) => {
+        try {
+          if (jane.guid == null || john.guid == null) {
+            throw new Error('Entity is null.');
           }
-        });
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              guid: jane.guid,
+              qref: [
+                'subordinates',
+                [{ class: Employee }, { type: '&', truthy: 'current' }],
+              ],
+            },
+          )(async (update) => {
+            try {
+              pubsub.updateArray(entities, update);
+
+              if (!entities.length) {
+                subscription.unsubscribe();
+                resolve();
+              } else if (Array.isArray(update)) {
+                expect(update.length).toEqual(1);
+
+                // John gets fired.
+                john.current = false;
+                await john.$save();
+              }
+            } catch (e: any) {
+              reject(e);
+            }
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
 
       expect(entities.length).toEqual(0);
@@ -583,33 +662,41 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       // Wait for change to propagate. (Only needed since we're not going across network.)
       await new Promise<void>((resolve) => setTimeout(() => resolve(), 10));
 
-      await new Promise<void>((resolve) => {
-        // Should only receive 1 update, since we waited.
-        let updated = false;
-        if (jane.guid == null) {
-          throw new Error('Entity is null.');
-        }
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            guid: jane.guid,
-          },
-        )(async (update) => {
-          pubsub.updateArray(entities, update);
-
-          if (updated) {
-            subscription.unsubscribe();
-            resolve();
-          } else if (Array.isArray(update)) {
-            expect(update.length).toEqual(1);
-            expect(entities[0].salary).toEqual(8000000);
-            updated = true;
-            // Time for a raise!
-            jane.salary = (jane.salary ?? 0) + 1000000;
-            await jane.$save();
+      await new Promise<void>((resolve, reject) => {
+        try {
+          // Should only receive 1 update, since we waited.
+          let updated = false;
+          if (jane.guid == null) {
+            throw new Error('Entity is null.');
           }
-        });
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              guid: jane.guid,
+            },
+          )(async (update) => {
+            try {
+              pubsub.updateArray(entities, update);
+
+              if (updated) {
+                subscription.unsubscribe();
+                resolve();
+              } else if (Array.isArray(update)) {
+                expect(update.length).toEqual(1);
+                expect(entities[0].salary).toEqual(8000000);
+                updated = true;
+                // Time for a raise!
+                jane.salary = (jane.salary ?? 0) + 1000000;
+                await jane.$save();
+              }
+            } catch (e: any) {
+              reject(e);
+            }
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
 
       expect(entities[0].salary).toEqual(9000000);
@@ -620,29 +707,37 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       let entities: (EmployeeClass & EmployeeData)[] = [];
 
       let removed = false;
-      await new Promise<void>((resolve) => {
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee },
-          {
-            type: '&',
-            equal: ['name', 'Jane Doe'],
-          },
-        )(async (update) => {
-          pubsub.updateArray(entities, update);
+      await new Promise<void>((resolve, reject) => {
+        try {
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee },
+            {
+              type: '&',
+              equal: ['name', 'Jane Doe'],
+            },
+          )(async (update) => {
+            try {
+              pubsub.updateArray(entities, update);
 
-          if (Array.isArray(update)) {
-            jane = await createJane();
-            if (jane.guid == null) {
-              throw new Error('Entity is null.');
+              if (Array.isArray(update)) {
+                jane = await createJane();
+                if (jane.guid == null) {
+                  throw new Error('Entity is null.');
+                }
+              } else if ('added' in update) {
+                await entities.find((e) => e.guid === update.added)?.$delete();
+              } else if ('removed' in update && update.removed === jane.guid) {
+                subscription.unsubscribe();
+                removed = true;
+                resolve();
+              }
+            } catch (e: any) {
+              reject(e);
             }
-          } else if ('added' in update) {
-            await entities.find((e) => e.guid === update.added)?.$delete();
-          } else if ('removed' in update && update.removed === jane.guid) {
-            subscription.unsubscribe();
-            removed = true;
-            resolve();
-          }
-        });
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
 
       expect(removed).toBeTruthy();
@@ -656,40 +751,48 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       // Wait for change to propagate. (Only needed since we're not going across network.)
       await new Promise<void>((resolve) => setTimeout(() => resolve(), 10));
 
-      await new Promise<void>((resolve) => {
-        let receivedRemove = false;
-        let receivedAdd = false;
-        const subscription = pubsub.subscribeEntities(
-          { class: Employee, limit: 1, reverse: true },
-          {
-            type: '&',
-            equal: ['name', 'Jane Doe'],
-          },
-        )(async (update) => {
-          pubsub.updateArray(entities, update);
+      await new Promise<void>((resolve, reject) => {
+        try {
+          let receivedRemove = false;
+          let receivedAdd = false;
+          const subscription = pubsub.subscribeEntities(
+            { class: Employee, limit: 1, reverse: true },
+            {
+              type: '&',
+              equal: ['name', 'Jane Doe'],
+            },
+          )(async (update) => {
+            try {
+              pubsub.updateArray(entities, update);
 
-          if (jane) {
-            const updates =
-              'multiple' in update && update.multiple
-                ? update.messages
-                : [update];
-            for (let curUpdate of updates) {
-              if ('removed' in curUpdate) {
-                receivedRemove = true;
+              if (jane) {
+                const updates =
+                  'multiple' in update && update.multiple
+                    ? update.messages
+                    : [update];
+                for (let curUpdate of updates) {
+                  if ('removed' in curUpdate) {
+                    receivedRemove = true;
+                  }
+                  if ('added' in curUpdate) {
+                    receivedAdd = true;
+                  }
+                  if (receivedAdd && receivedRemove) {
+                    subscription.unsubscribe();
+                    resolve();
+                  }
+                }
+              } else if (Array.isArray(update)) {
+                expect(update.length).toEqual(1);
+                jane = await createJane();
               }
-              if ('added' in curUpdate) {
-                receivedAdd = true;
-              }
-              if (receivedAdd && receivedRemove) {
-                subscription.unsubscribe();
-                resolve();
-              }
+            } catch (e: any) {
+              reject(e);
             }
-          } else if (Array.isArray(update)) {
-            expect(update.length).toEqual(1);
-            jane = await createJane();
-          }
-        });
+          });
+        } catch (e: any) {
+          reject(e);
+        }
       });
 
       expect(entities.length).toEqual(1);
@@ -699,27 +802,35 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
     it('entity subscription is updated', async () => {
       let jane = await createJane();
 
-      await new Promise<void>(async (resolve) => {
-        let mdate = 0;
-        const subscription = pubsub.subscribeWith(jane, async () => {
-          expect(jane.guid).not.toBeNull();
-          if (mdate > 0 && (jane.mdate ?? -1) === mdate) {
-            subscription.unsubscribe();
-            resolve();
+      await new Promise<void>(async (resolve, reject) => {
+        try {
+          let mdate = 0;
+          const subscription = pubsub.subscribeWith(jane, async () => {
+            try {
+              expect(jane.guid).not.toBeNull();
+              if (mdate > 0 && (jane.mdate ?? -1) === mdate) {
+                subscription.unsubscribe();
+                resolve();
+              }
+            } catch (e: any) {
+              reject(e);
+            }
+          });
+
+          if (jane.guid == null) {
+            throw new Error('Entity is null.');
           }
-        });
 
-        if (jane.guid == null) {
-          throw new Error('Entity is null.');
+          expect(jane.salary).toEqual(8000000);
+          const janeDupe = await Employee.factory(jane.guid);
+          expect(janeDupe.salary).toEqual(8000000);
+          // Time for a raise!
+          janeDupe.salary = (janeDupe.salary ?? 0) + 1000000;
+          await janeDupe.$save();
+          mdate = janeDupe.mdate ?? 0;
+        } catch (e: any) {
+          reject(e);
         }
-
-        expect(jane.salary).toEqual(8000000);
-        const janeDupe = await Employee.factory(jane.guid);
-        expect(janeDupe.salary).toEqual(8000000);
-        // Time for a raise!
-        janeDupe.salary = (janeDupe.salary ?? 0) + 1000000;
-        await janeDupe.$save();
-        mdate = janeDupe.mdate ?? 0;
       });
 
       expect(jane.salary).toEqual(9000000);
@@ -729,23 +840,27 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       let receivedBadUpdate = false;
       let error = null;
 
-      await new Promise<void>((resolve) => {
-        pubsub.subscribeEntities(
-          { class: Restricted },
-          {
-            type: '&',
-            equal: ['name', 'Jane Doe'],
-          },
-        )(
-          async () => {
-            receivedBadUpdate = true;
-            resolve();
-          },
-          (e: any) => {
-            error = e;
-            resolve();
-          },
-        );
+      await new Promise<void>((resolve, reject) => {
+        try {
+          pubsub.subscribeEntities(
+            { class: Restricted },
+            {
+              type: '&',
+              equal: ['name', 'Jane Doe'],
+            },
+          )(
+            async () => {
+              receivedBadUpdate = true;
+              resolve();
+            },
+            (e: any) => {
+              error = e;
+              resolve();
+            },
+          );
+        } catch (e: any) {
+          reject(e);
+        }
       });
 
       expect(receivedBadUpdate).toEqual(false);
@@ -755,188 +870,272 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
     it("doesn't notify of new pubsub disabled entity class", async () => {
       let receivedBadUpdate = false;
 
-      await new Promise<void>(async (resolve) => {
-        const subscription = await new Promise<
-          PubSubSubscription<
-            PubSubUpdate<(PubSubDisabledClass & PubSubDisabledData)[]>
-          >
-        >(async (resolve) => {
-          let updated = false;
-          const subscription = pubsub.subscribeEntities({
-            class: PubSubDisabled,
-          })(async (update) => {
-            if (updated) {
-              receivedBadUpdate = true;
-            } else {
-              expect(update).toEqual([]);
-              updated = true;
-              try {
-                const entity = await PubSubDisabled.factory();
-                entity.name = 'Someone';
+      await new Promise<void>(async (resolve, reject) => {
+        try {
+          const subscription = await new Promise<
+            PubSubSubscription<
+              PubSubUpdate<(PubSubDisabledClass & PubSubDisabledData)[]>
+            >
+          >(async (resolve) => {
+            try {
+              let updated = false;
+              const subscription = pubsub.subscribeEntities({
+                class: PubSubDisabled,
+              })(async (update) => {
                 try {
-                  await entity.$save();
+                  if (updated) {
+                    receivedBadUpdate = true;
+                  } else {
+                    expect(update).toEqual([]);
+                    updated = true;
+                    try {
+                      const entity = await PubSubDisabled.factory();
+                      entity.name = 'Someone';
+                      try {
+                        await entity.$save();
+                      } catch (e: any) {
+                        throw new Error("Couldn't save.");
+                      }
+                      resolve(subscription);
+                    } catch (e: any) {
+                      console.error('Error creating entity: ', e);
+                      throw e;
+                    }
+                  }
                 } catch (e: any) {
-                  throw new Error("Couldn't save.");
+                  reject(e);
                 }
-                resolve(subscription);
-              } catch (e: any) {
-                console.error('Error creating entity: ', e);
-                throw e;
-              }
+              });
+            } catch (e: any) {
+              reject(e);
             }
           });
-        });
-        await new Promise<void>((resolve) => setTimeout(resolve, 200));
-        subscription.unsubscribe();
-        resolve();
+          await new Promise<void>((resolve) => setTimeout(resolve, 200));
+          subscription.unsubscribe();
+          resolve();
+        } catch (e: any) {
+          reject(e);
+        }
       });
 
       expect(receivedBadUpdate).toEqual(false);
     });
 
     it('new uid', async () => {
-      await new Promise<void>(async (resolve) => {
-        const subscription = pubsub.subscribeUID('testNewUID')(
-          async (value) => {
-            expect(value).toEqual(directValue);
-            subscription.unsubscribe();
-            resolve();
-          },
-          (err) => {
-            expect(err.status).toEqual(404);
-          },
-        );
+      await new Promise<void>(async (resolve, reject) => {
+        try {
+          const subscription = pubsub.subscribeUID('testNewUID')(
+            async (value) => {
+              try {
+                expect(value).toEqual(directValue);
+                subscription.unsubscribe();
+                resolve();
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+            (err) => {
+              try {
+                expect(err.status).toEqual(404);
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+          );
 
-        const directValue = await nymph.newUID('testNewUID');
+          const directValue = await nymph.newUID('testNewUID');
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
     it('increasing uids', async () => {
-      await new Promise<void>(async (finalResolve) => {
-        let receivedFirst = false;
-        let lastUpdate: number = 0;
+      await new Promise<void>(async (finalResolve, reject) => {
+        try {
+          let receivedFirst = false;
+          let lastUpdate: number = 0;
 
-        // Don't go too fast.
-        let { promise, resolve } = Promise.withResolvers<void>();
+          // Don't go too fast.
+          let { promise, resolve } = Promise.withResolvers<void>();
 
-        const subscription = pubsub.subscribeUID('testIncUID')(
-          async (value) => {
-            if (!receivedFirst) {
-              receivedFirst = true;
-              expect(value).toBeNull();
-              resolve();
-              return;
-            }
+          const subscription = pubsub.subscribeUID('testIncUID')(
+            async (value) => {
+              try {
+                if (!receivedFirst) {
+                  receivedFirst = true;
+                  expect(value).toBeNull();
+                  resolve();
+                  return;
+                }
 
-            expect(value).toEqual(lastUpdate + 1);
-            lastUpdate = value;
-            resolve();
+                expect(value).toEqual(lastUpdate + 1);
+                lastUpdate = value;
+                resolve();
 
-            if (value == 100) {
-              subscription.unsubscribe();
-              finalResolve();
-            }
-          },
-          (err) => {
-            expect(err.status).toEqual(404);
-          },
-        );
+                if (value == 100) {
+                  subscription.unsubscribe();
+                  finalResolve();
+                }
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+            (err) => {
+              try {
+                expect(err.status).toEqual(404);
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+          );
 
-        await nymph.deleteUID('testIncUID');
+          await nymph.deleteUID('testIncUID');
 
-        let directValue: number = -1;
-        while (directValue < 100) {
-          await promise;
-          ({ promise, resolve } = Promise.withResolvers<void>());
-          directValue = await nymph.newUID('testIncUID');
+          let directValue: number = -1;
+          while (directValue < 100) {
+            await promise;
+            ({ promise, resolve } = Promise.withResolvers<void>());
+            directValue = await nymph.newUID('testIncUID');
+          }
+        } catch (e: any) {
+          reject(e);
         }
       });
     });
 
     it('set uid', async () => {
-      await new Promise<void>(async (resolve) => {
-        const subscription = pubsub.subscribeUID('testSetUID')(
-          async (value) => {
-            expect(value).toEqual(123);
-            subscription.unsubscribe();
-            resolve();
-          },
-          (err) => {
-            expect(err.status).toEqual(404);
-          },
-        );
+      await new Promise<void>(async (resolve, reject) => {
+        try {
+          const subscription = pubsub.subscribeUID('testSetUID')(
+            async (value) => {
+              try {
+                expect(value).toEqual(123);
+                subscription.unsubscribe();
+                resolve();
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+            (err) => {
+              try {
+                expect(err.status).toEqual(404);
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+          );
 
-        await nymph.setUID('testSetUID', 123);
+          await nymph.setUID('testSetUID', 123);
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
     it('rename uid from old name', async () => {
-      await new Promise<void>(async (resolve) => {
-        let updated = false;
-        const subscription = pubsub.subscribeUID('testRenameUID')(
-          async (value, event) => {
-            if (updated) {
-              expect(event).toEqual('renameUID');
-              expect(value).toEqual(null);
-              subscription.unsubscribe();
-              resolve();
-            } else if (event === 'setUID') {
-              expect(value).toEqual(456);
-              updated = true;
-            }
-          },
-          (err) => {
-            expect(err.status).toEqual(404);
-          },
-        );
+      await new Promise<void>(async (resolve, reject) => {
+        try {
+          let updated = false;
+          const subscription = pubsub.subscribeUID('testRenameUID')(
+            async (value, event) => {
+              try {
+                if (updated) {
+                  expect(event).toEqual('renameUID');
+                  expect(value).toEqual(null);
+                  subscription.unsubscribe();
+                  resolve();
+                } else if (event === 'setUID') {
+                  expect(value).toEqual(456);
+                  updated = true;
+                }
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+            (err) => {
+              try {
+                expect(err.status).toEqual(404);
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+          );
 
-        await nymph.setUID('testRenameUID', 456);
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        await nymphServer.renameUID('testRenameUID', 'newRenameUID');
+          await nymph.setUID('testRenameUID', 456);
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          await nymphServer.renameUID('testRenameUID', 'newRenameUID');
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
     it('rename uid from new name', async () => {
-      await new Promise<void>(async (resolve) => {
-        const subscription = pubsub.subscribeUID('newRename2UID')(
-          async (value, event) => {
-            expect(event).toEqual('setUID');
-            expect(value).toEqual(456);
-            subscription.unsubscribe();
-            resolve();
-          },
-          (err) => {
-            expect(err.status).toEqual(404);
-          },
-        );
+      await new Promise<void>(async (resolve, reject) => {
+        try {
+          const subscription = pubsub.subscribeUID('newRename2UID')(
+            async (value, event) => {
+              try {
+                expect(event).toEqual('setUID');
+                expect(value).toEqual(456);
+                subscription.unsubscribe();
+                resolve();
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+            (err) => {
+              try {
+                expect(err.status).toEqual(404);
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+          );
 
-        await nymph.setUID('testRename2UID', 456);
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        await nymphServer.renameUID('testRename2UID', 'newRename2UID');
+          await nymph.setUID('testRename2UID', 456);
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          await nymphServer.renameUID('testRename2UID', 'newRename2UID');
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
     it('delete uid', async () => {
       await nymph.setUID('testDeleteUID', 789);
 
-      await new Promise<void>(async (resolve) => {
-        let updated = false;
-        const subscription = pubsub.subscribeUID('testDeleteUID')(
-          async (value, event) => {
-            if (updated && event === 'deleteUID') {
-              expect(value).toEqual(null);
-              subscription.unsubscribe();
-              resolve();
-            } else {
-              expect(value).toEqual(789);
-              updated = true;
-              await nymph.deleteUID('testDeleteUID');
-            }
-          },
-          (err) => {
-            expect(err.status).toEqual(404);
-          },
-        );
+      await new Promise<void>(async (resolve, reject) => {
+        try {
+          let updated = false;
+          const subscription = pubsub.subscribeUID('testDeleteUID')(
+            async (value, event) => {
+              try {
+                if (updated && event === 'deleteUID') {
+                  expect(value).toEqual(null);
+                  subscription.unsubscribe();
+                  resolve();
+                } else {
+                  expect(value).toEqual(789);
+                  updated = true;
+                  await nymph.deleteUID('testDeleteUID');
+                }
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+            (err) => {
+              try {
+                expect(err.status).toEqual(404);
+              } catch (e: any) {
+                reject(e);
+              }
+            },
+          );
+        } catch (e: any) {
+          reject(e);
+        }
       });
     });
 
@@ -947,16 +1146,32 @@ for (let { name, pubSubConfig, apiPort, pubSubPort } of [
       }
     });
 
-    afterAll(async () => {
-      // Don't publish anything after the tests.
-      removePublisher();
-
+    afterEach(async () => {
       // Avoid jest open handle errors.
       const closed = new Promise<void>((resolve) => {
         pubsub.on('disconnect', () => {
           resolve();
         });
       });
+      pubsub.close(); // close PubSub client.
+      await closed;
+
+      // Recreate it, so that any old subscriptions aren't maintained.
+      pubsub = new PubSub(nymphOptions, nymph);
+    });
+
+    afterAll(async () => {
+      // Don't publish anything after the tests.
+      removePublisher();
+
+      // Avoid jest open handle errors.
+      const closed = pubsub.isConnectionOpen()
+        ? new Promise<void>((resolve) => {
+            pubsub.on('disconnect', () => {
+              resolve();
+            });
+          })
+        : Promise.resolve();
       pubsub.close(); // close PubSub client.
       await closed;
       pubsubServer.close(); // close PubSub server.
