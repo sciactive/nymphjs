@@ -60,30 +60,36 @@
         <Body>
           {#each entities as curEntity (curEntity.guid)}
             <Row>
-              <Cell
-                ><a
+              <Cell>
+                <a
                   href="/ldapsources/edit/{encodeURIComponent(
                     curEntity.guid || '',
                   )}"
-                  use:link>{curEntity.host}</a
-                ></Cell
-              >
-              <Cell
-                ><a
+                  use:link
+                >
+                  {curEntity.host}
+                </a>
+              </Cell>
+              <Cell>
+                <a
                   href="/ldapsources/edit/{encodeURIComponent(
                     curEntity.guid || '',
                   )}"
-                  use:link>{curEntity.bindUsername ?? ''}</a
-                ></Cell
-              >
-              <Cell
-                ><a
+                  use:link
+                >
+                  {curEntity.bindUsername ?? ''}
+                </a>
+              </Cell>
+              <Cell>
+                <a
                   href="/ldapsources/edit/{encodeURIComponent(
                     curEntity.guid || '',
                   )}"
-                  use:link>{curEntity.searchBase}</a
-                ></Cell
-              >
+                  use:link
+                >
+                  {curEntity.searchBase}
+                </a>
+              </Cell>
               <Cell>{curEntity.enabled ? 'Yes' : 'No'}</Cell>
             </Row>
           {:else}

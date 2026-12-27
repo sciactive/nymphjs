@@ -7,8 +7,10 @@
     can familiarize yourself with the search box's syntax <a
       href="https://nymph.io/packages/query-parser/"
       target="_blank"
-      rel="noreferrer noopener">here</a
-    >.
+      rel="noreferrer noopener"
+    >
+      here
+    </a>.
   </p>
 
   <h3>How It Works</h3>

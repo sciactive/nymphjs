@@ -22,10 +22,11 @@
         Generated primary group for <a
           href="/users/edit/{encodeURIComponent($entity.user.guid || '')}"
           use:link
-          >{$clientConfig.userFields.includes('name')
-            ? $entity.user.name + ' (' + $entity.user.username + ')'
-            : $entity.user.username}</a
         >
+          {$clientConfig.userFields.includes('name')
+            ? $entity.user.name + ' (' + $entity.user.username + ')'
+            : $entity.user.username}
+        </a>
       </div>
     {/await}
   {/if}
@@ -163,8 +164,9 @@
             {#snippet label()}
               Default primary group for newly registered users. <small
                 class="form-text text-muted"
-                >Setting this will unset any current default primary group.</small
               >
+                Setting this will unset any current default primary group.
+              </small>
             {/snippet}
           </FormField>
         </LayoutCell>
@@ -217,10 +219,11 @@
           <a
             href="/groups/edit/{encodeURIComponent($entity.parent.guid || '')}"
             use:link
-            >{$clientConfig.userFields.includes('name')
-              ? $entity.parent.name + ' (' + $entity.parent.groupname + ')'
-              : $entity.parent.groupname}</a
           >
+            {$clientConfig.userFields.includes('name')
+              ? $entity.parent.name + ' (' + $entity.parent.groupname + ')'
+              : $entity.parent.groupname}
+          </a>
 
           <IconButton
             onclick={() => {
@@ -353,28 +356,34 @@
           {#each $children as group (group.guid)}
             <Row>
               {#if !$clientConfig.emailUsernames}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(group.guid || '')}"
-                    use:link>{group.groupname}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {group.groupname}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('name')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(group.guid || '')}"
-                    use:link>{group.name}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {group.name}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('email')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(group.guid || '')}"
-                    use:link>{group.email}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {group.email}
+                  </a>
+                </Cell>
               {/if}
               <Cell>{group.enabled ? 'Yes' : 'No'}</Cell>
             </Row>
@@ -538,28 +547,34 @@
           {#each $users as user (user.guid)}
             <Row>
               {#if !$clientConfig.emailUsernames}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(user.guid || '')}"
-                    use:link>{user.username}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {user.username}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('name')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(user.guid || '')}"
-                    use:link>{user.name}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {user.name}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('email')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(user.guid || '')}"
-                    use:link>{user.email}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {user.email}
+                  </a>
+                </Cell>
               {/if}
               <Cell>{user.enabled ? 'Yes' : 'No'}</Cell>
               <Cell>{$entity.$is(user.group) ? 'Yes' : 'No'}</Cell>

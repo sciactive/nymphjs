@@ -50,22 +50,28 @@
                 <a
                   href="https://play.google.com/store/apps/details?id=com.authy.authy"
                   target="_blank"
-                  rel="noopener noreferrer">Google Play Store</a
+                  rel="noopener noreferrer"
                 >
+                  Google Play Store
+                </a>
               </li>
               <li>
                 <a
                   href="https://apps.apple.com/us/app/twilio-authy/id494168017"
                   target="_blank"
-                  rel="noopener noreferrer">Apple App Store</a
+                  rel="noopener noreferrer"
                 >
+                  Apple App Store
+                </a>
               </li>
               <li>
                 <a
                   href="https://authy.com/download/"
                   target="_blank"
-                  rel="noopener noreferrer">Desktop App</a
+                  rel="noopener noreferrer"
                 >
+                  Desktop App
+                </a>
               </li>
             </ul>
 
@@ -76,15 +82,19 @@
                 <a
                   href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"
                   target="_blank"
-                  rel="noopener noreferrer">Google Play Store</a
+                  rel="noopener noreferrer"
                 >
+                  Google Play Store
+                </a>
               </li>
               <li>
                 <a
                   href="https://apps.apple.com/us/app/google-authenticator/id388497605"
                   target="_blank"
-                  rel="noopener noreferrer">Apple App Store</a
+                  rel="noopener noreferrer"
                 >
+                  Apple App Store
+                </a>
               </li>
             </ul>
 
@@ -95,15 +105,19 @@
                 <a
                   href="https://play.google.com/store/apps/details?id=com.azure.authenticator"
                   target="_blank"
-                  rel="noopener noreferrer">Google Play Store</a
+                  rel="noopener noreferrer"
                 >
+                  Google Play Store
+                </a>
               </li>
               <li>
                 <a
                   href="https://apps.apple.com/us/app/microsoft-authenticator/id983156458"
                   target="_blank"
-                  rel="noopener noreferrer">Apple App Store</a
+                  rel="noopener noreferrer"
                 >
+                  Apple App Store
+                </a>
               </li>
             </ul>
 

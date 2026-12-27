@@ -66,10 +66,10 @@
             input$autocomplete="off"
           >
             {#snippet helper()}
-              <HelperText
-                >The port on the server. Default is 389 for plain/StartTLS, 636
-                for LDAPS. Leave empty to use default.</HelperText
-              >
+              <HelperText>
+                The port on the server. Default is 389 for plain/StartTLS, 636
+                for LDAPS. Leave empty to use default.
+              </HelperText>
             {/snippet}
           </Textfield>
         </LayoutCell>
@@ -109,11 +109,11 @@
             input$autocomplete="off"
           >
             {#snippet helper()}
-              <HelperText
-                >The Distinguished Name or User Principal Name of a service
+              <HelperText>
+                The Distinguished Name or User Principal Name of a service
                 account. This account will be used to search the directory.
-                Leave empty for anonymous bind.</HelperText
-              >
+                Leave empty for anonymous bind.
+              </HelperText>
             {/snippet}
           </Textfield>
         </LayoutCell>
@@ -147,9 +147,9 @@
             required
           >
             {#snippet helper()}
-              <HelperText
-                >The base Distinguished Name used to search for users.</HelperText
-              >
+              <HelperText>
+                The base Distinguished Name used to search for users.
+              </HelperText>
             {/snippet}
           </Textfield>
         </LayoutCell>
@@ -172,12 +172,12 @@
               required
             >
               {#snippet helper()}
-                <HelperText
-                  >The LDAP search filter used to filter for users. Use <code
-                    >{`(objectClass=organizationalPerson)`}</code
-                  > for most directories. This should not return groups, machines,
-                  or service accounts, only real users.</HelperText
-                >
+                <HelperText>
+                  The LDAP search filter used to filter for users. Use <code>
+                    {`(objectClass=organizationalPerson)`}
+                  </code> for most directories. This should not return groups, machines,
+                  or service accounts, only real users.
+                </HelperText>
               {/snippet}
             </Textfield>
           </div>
@@ -224,12 +224,12 @@
               input$autocomplete="off"
             >
               {#snippet helper()}
-                <HelperText
-                  >The user attribute listing group memberships. Use <code
-                    >memberOf</code
-                  >
-                  for Active Directory.</HelperText
-                >
+                <HelperText>
+                  The user attribute listing group memberships. Use <code>
+                    memberOf
+                  </code>
+                  for Active Directory.
+                </HelperText>
               {/snippet}
             </Textfield>
           </div>
@@ -244,11 +244,11 @@
               input$autocomplete="off"
             >
               {#snippet helper()}
-                <HelperText
-                  >The group attribute listing member users. Use <code
-                    >uniqueMember</code
-                  > for LDAP. Empty for Active Directory.</HelperText
-                >
+                <HelperText>
+                  The group attribute listing member users. Use <code>
+                    uniqueMember
+                  </code> for LDAP. Empty for Active Directory.
+                </HelperText>
               {/snippet}
             </Textfield>
           </div>
@@ -308,34 +308,40 @@
                 />
               </Cell>
               {#if !$clientConfig.emailUsernames}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(
                       curMapping.localGroup.guid || '',
                     )}"
-                    use:link>{curMapping.localGroup.groupname}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curMapping.localGroup.groupname}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('name')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(
                       curMapping.localGroup.guid || '',
                     )}"
-                    use:link>{curMapping.localGroup.name}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curMapping.localGroup.name}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('email')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(
                       curMapping.localGroup.guid || '',
                     )}"
-                    use:link>{curMapping.localGroup.email}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curMapping.localGroup.email}
+                  </a>
+                </Cell>
               {/if}
               <Cell>
                 <IconButton
@@ -459,10 +465,10 @@
             required
           >
             {#snippet helper()}
-              <HelperText
-                >The LDAP search filter used to find the user. Use <code
-                  >{`{0}`}</code
-                >
+              <HelperText>
+                The LDAP search filter used to find the user. Use <code>
+                  {`{0}`}
+                </code>
                 as a placeholder for the username. Use
                 <code>{`(sAMAccountName={0})`}</code>
                 for Active Directory. Use
@@ -470,8 +476,8 @@
                 for OpenLDAP. Use <code>{`(userPrincipalName={0})`}</code> if usernames
                 in the directory are stored under the "userPrincipalName" attribute.
                 This will be combined with the user filter to only find user accounts
-                that match.</HelperText
-              >
+                that match.
+              </HelperText>
             {/snippet}
           </Textfield>
         </LayoutCell>
@@ -493,10 +499,10 @@
               input$autocomplete="off"
             >
               {#snippet helper()}
-                <HelperText
-                  >Enter a username and the search results will be shown to you.
-                  This can help with attribute mapping.</HelperText
-                >
+                <HelperText>
+                  Enter a username and the search results will be shown to you.
+                  This can help with attribute mapping.
+                </HelperText>
               {/snippet}
             </Textfield>
           </div>
@@ -534,8 +540,9 @@
         You can use arithmetic, binary and boolean logic, literals, and basic
         operators like concatenation (e.g. <code
           style="border: 1px solid gray; padding: .2em;"
-          >{`givenName + ' ' + sn`}</code
-        >).
+        >
+          {`givenName + ' ' + sn`}
+        </code>).
       </p>
 
       <LayoutGrid style="padding: 0;">
@@ -658,10 +665,10 @@
               input$autocomplete="off"
             >
               {#snippet helper()}
-                <HelperText
-                  >Enter a username and the mapping results will be shown to
-                  you. Make sure everything mapped correctly.</HelperText
-                >
+                <HelperText>
+                  Enter a username and the mapping results will be shown to you.
+                  Make sure everything mapped correctly.
+                </HelperText>
               {/snippet}
             </Textfield>
           </div>
@@ -733,28 +740,34 @@
           {#each $users as user (user.guid)}
             <Row>
               {#if !$clientConfig.emailUsernames}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(user.guid || '')}"
-                    use:link>{user.username}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {user.username}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('name')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(user.guid || '')}"
-                    use:link>{user.name}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {user.name}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('email')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(user.guid || '')}"
-                    use:link>{user.email}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {user.email}
+                  </a>
+                </Cell>
               {/if}
               <Cell>{user.enabled ? 'Yes' : 'No'}</Cell>
             </Row>

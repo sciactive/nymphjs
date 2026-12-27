@@ -27,9 +27,11 @@
           href="/ldapsources/edit/{encodeURIComponent(
             $entity.source.guid || '',
           )}"
-          use:link>{$entity.source.host}</a
-        >. Most of the following fields are not editable, since they are synced
-        with the LDAP server.
+          use:link
+        >
+          {$entity.source.host}
+        </a>. Most of the following fields are not editable, since they are
+        synced with the LDAP server.
       </div>
     {/await}
   {/if}
@@ -225,10 +227,11 @@
           <a
             href="/groups/edit/{encodeURIComponent($entity.group.guid || '')}"
             use:link
-            >{$clientConfig.userFields.includes('name')
-              ? $entity.group.name + ' (' + $entity.group.groupname + ')'
-              : $entity.group.groupname}</a
           >
+            {$clientConfig.userFields.includes('name')
+              ? $entity.group.name + ' (' + $entity.group.groupname + ')'
+              : $entity.group.groupname}
+          </a>
 
           <IconButton
             onclick={() => {
@@ -345,34 +348,40 @@
           {#each $entity.groups || [] as curEntity, index (curEntity.guid)}
             <Row>
               {#if !$clientConfig.emailUsernames}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(
                       curEntity.guid || '',
                     )}"
-                    use:link>{curEntity.groupname}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curEntity.groupname}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('name')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(
                       curEntity.guid || '',
                     )}"
-                    use:link>{curEntity.name}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curEntity.name}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('email')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/groups/edit/{encodeURIComponent(
                       curEntity.guid || '',
                     )}"
-                    use:link>{curEntity.email}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curEntity.email}
+                  </a>
+                </Cell>
               {/if}
               <Cell>{curEntity.enabled ? 'Yes' : 'No'}</Cell>
               <Cell>

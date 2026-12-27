@@ -67,34 +67,40 @@
           {#each entities as curEntity (curEntity.guid)}
             <Row>
               {#if !$clientConfig.emailUsernames}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(
                       curEntity.guid || '',
                     )}"
-                    use:link>{curEntity.username}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curEntity.username}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('name')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(
                       curEntity.guid || '',
                     )}"
-                    use:link>{curEntity.name}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curEntity.name}
+                  </a>
+                </Cell>
               {/if}
               {#if $clientConfig.userFields.includes('email')}
-                <Cell
-                  ><a
+                <Cell>
+                  <a
                     href="/users/edit/{encodeURIComponent(
                       curEntity.guid || '',
                     )}"
-                    use:link>{curEntity.email}</a
-                  ></Cell
-                >
+                    use:link
+                  >
+                    {curEntity.email}
+                  </a>
+                </Cell>
               {/if}
               <Cell>{curEntity.enabled ? 'Yes' : 'No'}</Cell>
             </Row>
@@ -105,8 +111,9 @@
                   (!$clientConfig.emailUsernames ? 1 : 0) +
                   ($clientConfig.userFields.includes('name') ? 1 : 0) +
                   ($clientConfig.userFields.includes('email') ? 1 : 0)}
-                >None found.</Cell
               >
+                None found.
+              </Cell>
             </Row>
           {/each}
         </Body>
